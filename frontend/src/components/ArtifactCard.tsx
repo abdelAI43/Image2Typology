@@ -97,7 +97,7 @@ function PayloadSummary({ artifact }: { artifact: Artifact }) {
             </span>
           </div>
         )}
-        {p.explanation && (
+        {Boolean(p.explanation) && (
           <p style={{ fontSize: 10, color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: 2 }}>
             {String(p.explanation)}
           </p>
