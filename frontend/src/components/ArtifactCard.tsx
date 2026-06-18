@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  CheckCircle, RefreshCw, Edit3, GitBranch,
+  CheckCircle, RefreshCw, Edit3, GitBranch, Download,
   Box, Image as ImageIcon, Grid, Tag, Map, Layers, FileText, Cpu,
 } from 'lucide-react';
 import type { Artifact, ArtifactAction } from '../types';
@@ -245,9 +245,20 @@ export default function ArtifactCard({ artifact, toolName, onAction }: Props) {
       {/* Payload summary */}
       <PayloadSummary artifact={artifact} />
 
-      {/* Artifact ID */}
-      <div style={{ fontSize: 9, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-        {artifact.id.slice(0, 20)}…
+      {/* Artifact ID + download */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 9, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+        <span>{artifact.id.slice(0, 20)}…</span>
+        {artifact.file_path && (
+          <a
+            href={fileUrl(artifact.file_path)}
+            download
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: meta.accent, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 3 }}
+          >
+            <Download size={10} /> {artifact.file_path.split('.').pop()?.toUpperCase()}
+          </a>
+        )}
       </div>
 
       {/* Action buttons */}

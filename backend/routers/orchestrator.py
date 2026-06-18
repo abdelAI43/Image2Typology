@@ -246,6 +246,14 @@ async def _exec_edit_plan(sid: str, args: dict):
     return ("edit_plan → revised CAD image", res["artifact"])
 
 
+async def _exec_export_3dm(sid: str, args: dict):
+    p, g = _latest(sid, ("plan2d",)), _latest(sid, ("graph",))
+    if p is None or g is None:
+        raise _ToolError("Need a solved plan and a graph to export to Rhino.")
+    res = await tools_router.export_3dm(session_id=sid, plan_artifact_id=p.id, graph_artifact_id=g.id)
+    return (f"export_3dm → Rhino .3dm ({res['room_count']} rooms)", res["artifact"])
+
+
 EXECUTORS = {
     "generate_building_image": _exec_generate_building_image,
     "generate_mesh":           _exec_generate_mesh,
@@ -257,6 +265,7 @@ EXECUTORS = {
     "render_cad":              _exec_render_cad,
     "build_3d_from_solver":    _exec_build_3d,
     "edit_plan":               _exec_edit_plan,
+    "export_3dm":              _exec_export_3dm,
 }
 
 
@@ -297,6 +306,7 @@ TOOLS = [
     _fn("build_3d_from_solver", "Build a 3D GLB model from the solved layout (room prisms + doors).", {}),
     _fn("edit_plan", "Revise the current CAD plan image from a natural-language instruction.",
         {"instruction": {"type": "string"}}, ["instruction"]),
+    _fn("export_3dm", "Export the solved layout to a Rhino .3dm file (CAD-ready output).", {}),
 ]
 
 _SYSTEM_PROMPT = (
@@ -322,6 +332,9 @@ def _deterministic_next(sid: str, user_message: str) -> tuple[Optional[str], dic
     """
     present = _present_types(sid)
     text = (user_message or "").lower()
+
+    if "export" in text and "plan2d" in present:
+        return ("export_3dm", {})
 
     if not (present & {"image", "mesh", "typology"}):
         if any(k in text for k in ("generate", "create", "design", "make", "render a building")):

@@ -59,9 +59,14 @@ export default function App() {
     return msgs.map((m) => ({ ...m, artifact: m.artifact_id ? byId[m.artifact_id] : undefined }));
   };
 
+  const isViewable3d = (a: Artifact): boolean => {
+    const fp = (a.file_path || '').toLowerCase();
+    return (a.type === 'model3d' || a.type === 'mesh') && (fp.endsWith('.glb') || fp.endsWith('.gltf'));
+  };
+
   const latest3d = (arts: Artifact[]): Artifact | null => {
     for (let i = arts.length - 1; i >= 0; i--) {
-      if (arts[i].type === 'model3d' || arts[i].type === 'mesh') return arts[i];
+      if (isViewable3d(arts[i])) return arts[i];
     }
     return null;
   };
@@ -108,7 +113,7 @@ export default function App() {
           setLiveTools((ts) =>
             ts.map((t) => (t.name === ev.tool_name && t.status === 'running')
               ? { ...t, status: 'done', artifact: ev.artifact } : t));
-          if (ev.artifact.type === 'model3d' || ev.artifact.type === 'mesh') setView3d(ev.artifact);
+          if (isViewable3d(ev.artifact)) setView3d(ev.artifact);
         } else if (ev.type === 'error') {
           setLiveTokens((t) => `${t}\n⚠ ${ev.message}`);
         }

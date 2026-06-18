@@ -512,6 +512,44 @@ async def build_3d_from_solver(
     }
 
 
+# ── 7. /export_3dm ────────────────────────────────────────────────────────────
+
+@router.post("/export_3dm")
+async def export_3dm(
+    session_id:        str = Body(...),
+    plan_artifact_id:  str = Body(...),
+    graph_artifact_id: str = Body(...),
+):
+    """Export the solved layout to a Rhino .3dm (one layer-named Brep box per room)."""
+    _require_session(session_id)
+    plan_art  = _require_artifact(plan_artifact_id)
+    graph_art = _require_artifact(graph_artifact_id)
+    if plan_art.payload_json is None or "rooms_m" not in plan_art.payload_json:
+        raise HTTPException(status_code=422, detail="plan_artifact_id must reference a plan2d artifact")
+    if graph_art.payload_json is None or "entry" not in graph_art.payload_json:
+        raise HTTPException(status_code=422, detail="graph_artifact_id must reference a graph artifact")
+
+    rooms_m = {rid: tuple(rect) for rid, rect in plan_art.payload_json["rooms_m"].items()}
+    entry   = graph_art.payload_json["entry"]
+    meta    = node_meta_from_entry(entry)
+
+    import export3dm
+    dm_bytes = export3dm.rooms_to_3dm_bytes(rooms_m, meta)
+
+    artifact = store.create_artifact(
+        session_id=session_id,
+        type="model3d",
+        source="generated",
+        step="export_3dm",
+        parent_id=plan_art.id,
+        blob_bytes=dm_bytes,
+        ext="3dm",
+        mime="model/vnd.opennurbs.3dm",
+        payload={"format": "3dm", "room_count": len(rooms_m)},
+    )
+    return {"artifact": _artifact_dict(artifact), "room_count": len(rooms_m)}
+
+
 def _export_glb_trimesh(rooms_m: dict[str, tuple], meta: dict[str, dict],
                          floor_height: float) -> tuple[bytes, int]:
     """Export room prisms as a GLB using trimesh. Returns (bytes, room_count)."""
