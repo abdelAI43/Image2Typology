@@ -20,9 +20,16 @@ python -m uvicorn main:app --reload --port 8000
 
 ```bash
 cd APP/frontend
-npm install        # first time only
-npm run dev        # dev server at http://localhost:5173
+cp .env.example .env   # VITE_USE_MOCK=false → use the real backend
+npm install            # first time only
+npm run dev            # dev server at http://localhost:5173
 ```
+
+Leave `VITE_USE_MOCK=true` (or omit `.env`) to demo the UI with canned data and no
+backend. You chat; the orchestrator picks the single next pipeline tool, streams
+`tool_start`/`tool_result` over SSE, and shows each artifact with
+**Confirm / Regenerate / Edit / Fork** — the next step runs after you confirm. The
+latest mesh / 3D model appears in the right-hand viewer.
 
 ### Tests
 
@@ -51,3 +58,8 @@ TENCENT_SECRET_ID=...
 TENCENT_SECRET_KEY=...
 APP_DEMO_MODE=false
 ```
+
+**`APP_DEMO_MODE=true`** routes every external call through a cached/deterministic
+fallback so a flaky API can never break a live demo: no DeepSeek → a deterministic
+planner advances the pipeline one step per turn; no Gemini → cached placeholder
+images; no Hunyuan → the bundled test mesh.
