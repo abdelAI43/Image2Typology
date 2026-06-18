@@ -9,6 +9,11 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+# Headless-safe matplotlib: the reused renderers (plot_graph, render_plan_2d) run
+# inside uvicorn worker threads, where the default GUI backend fails. Must be set
+# before matplotlib is first imported anywhere — app_config is imported early.
+os.environ.setdefault("MPLBACKEND", "Agg")
+
 # ── .env loading (best-effort: python-dotenv optional) ───────────────────────
 _REPO_ROOT = Path(__file__).resolve().parents[2]   # .../code
 _ENV_FILE  = _REPO_ROOT / ".env"
