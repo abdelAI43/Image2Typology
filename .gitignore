@@ -1,0 +1,13 @@
+node_modules/
+**/data/
+__pycache__/
+*.glb
+*.3dm
+.env
+*.db
+dist/
+.venv/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
