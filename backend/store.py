@@ -202,6 +202,32 @@ def get_children(parent_id: str) -> list[Artifact]:
         return [_detach(r) for r in rows]
 
 
+# ── Serialization ─────────────────────────────────────────────────────────────
+
+def artifact_to_dict(art) -> Optional[dict]:
+    """Serialize an Artifact row to the plain dict the frontend expects.
+
+    Single source of truth for the Artifact JSON shape (mirrors frontend types.ts);
+    every router returns artifacts through this so the shape can't drift.
+    """
+    if art is None:
+        return None
+    return {
+        "id":           art.id,
+        "session_id":   art.session_id,
+        "type":         art.type,
+        "parent_id":    art.parent_id,
+        "branch_label": art.branch_label,
+        "step":         art.step,
+        "source":       art.source,
+        "payload_json": art.payload_json,
+        "file_path":    art.file_path,
+        "file_hash":    art.file_hash,
+        "mime":         art.mime,
+        "created_at":   art.created_at.isoformat() if art.created_at else None,
+    }
+
+
 # ── Internal helpers ──────────────────────────────────────────────────────────
 
 def _detach(obj):

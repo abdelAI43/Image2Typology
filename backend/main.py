@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 import store
 import app_config
-from routers import clients, fork, orchestrator, tools
+from routers import clients, cv, fork, orchestrator, tools
 
 app = FastAPI(
     title="Thesis Pipeline API",
@@ -53,3 +53,4 @@ app.include_router(tools.router)
 app.include_router(clients.router)
 app.include_router(orchestrator.router)
 app.include_router(fork.router)
+app.include_router(cv.router)

@@ -26,21 +26,8 @@ router = APIRouter(prefix="/api/clients", tags=["clients"])
 # ── helpers ──────────────────────────────────────────────────────────────────
 
 def _artifact_dict(art) -> dict:
-    """Convert a SQLModel Artifact to the plain dict the frontend's Artifact type expects."""
-    return {
-        "id":           art.id,
-        "session_id":   art.session_id,
-        "type":         art.type,
-        "parent_id":    art.parent_id,
-        "branch_label": art.branch_label,
-        "step":         art.step,
-        "source":       art.source,
-        "payload_json": art.payload_json,
-        "file_path":    art.file_path,
-        "file_hash":    art.file_hash,
-        "mime":         art.mime,
-        "created_at":   art.created_at.isoformat() if art.created_at else None,
-    }
+    """Serialize an Artifact (single source of truth lives in store.artifact_to_dict)."""
+    return store.artifact_to_dict(art)
 
 
 def _require_session(session_id: str) -> None:

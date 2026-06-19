@@ -110,7 +110,7 @@ async def plan_image_to_3d(
         os.unlink(tmp_path)
 
     return {
-        "artifact":       artifact,
+        "artifact":       store.artifact_to_dict(artifact),
         "rooms_detected": vec["n_rooms"],
         "walls_detected": walls_detected,
     }
