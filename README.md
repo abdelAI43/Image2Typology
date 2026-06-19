@@ -18,12 +18,20 @@ python -m uvicorn main:app --reload --port 8000
 
 ### Frontend
 
-```bash
+```powershell
 cd APP/frontend
-cp .env.example .env   # VITE_USE_MOCK=false → use the real backend
-npm install            # first time only
+# One-time setup:
+cp .env.example .env   # sets VITE_USE_MOCK=false to use the real backend
+npm install
+
+# After that, just:
 npm run dev            # dev server at http://localhost:5173
 ```
+
+> **Windows note:** PowerShell 5.1 does not support `&&` command chaining.
+> Run each command on its own line as shown above.
+> `cp` works in PowerShell (it is an alias for `Copy-Item`).
+> Omit the `.env` copy step if you want mock mode (no backend needed).
 
 Leave `VITE_USE_MOCK=true` (or omit `.env`) to demo the UI with canned data and no
 backend. You chat; the orchestrator picks the single next pipeline tool, streams

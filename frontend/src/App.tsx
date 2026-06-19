@@ -6,6 +6,7 @@ import Stage3D from './components/Stage3D';
 import {
   getSessions, createSession, getMessages, getArtifacts,
   sendChatMessage, classifyTypology, fileUrl,
+  renameSession, deleteSession, forkArtifact,
 } from './services/api';
 import type { Session, Message, Artifact, ArtifactAction } from './types';
 
@@ -128,6 +129,37 @@ export default function App() {
     }
   }, [streaming, selectSession]);
 
+  // ── session management ──
+  const onRenameSession = useCallback(async (id: string, title: string) => {
+    try {
+      const updated = await renameSession(id, title);
+      setSessions((prev) => prev.map((s) => s.id === id ? updated : s));
+    } catch {
+      /* silent — rename is low-stakes */
+    }
+  }, []);
+
+  const onDeleteSession = useCallback(async (id: string) => {
+    try {
+      await deleteSession(id);
+      setSessions((prev) => {
+        const next = prev.filter((s) => s.id !== id);
+        if (activeIdRef.current === id) {
+          if (next.length) {
+            void selectSession(next[0].id);
+          } else {
+            setActiveId(null);
+            setMessages([]);
+            setView3d(null);
+          }
+        }
+        return next;
+      });
+    } catch {
+      /* silent */
+    }
+  }, [selectSession]);
+
   // ── artifact actions (human-in-the-loop) ──
   const onArtifactAction = useCallback((action: ArtifactAction, artifact: Artifact) => {
     if (action === 'confirm')         void send('Confirmed — continue to the next step.');
@@ -136,9 +168,27 @@ export default function App() {
       const instr = window.prompt('Describe the change to the plan:');
       if (instr) void send(`Edit the current plan: ${instr}`);
     } else if (action === 'fork') {
-      window.alert('Forking (branch this artifact) arrives in the next build.');
+      const sid = activeIdRef.current;
+      if (!sid) return;
+      const label = window.prompt('Branch label for this fork (e.g. "wider-salon"):');
+      if (!label) return;
+      forkArtifact(sid, artifact.id, label, '')
+        .then(() => selectSession(sid))
+        .catch((err: unknown) => {
+          const axiosDetail =
+            err != null &&
+            typeof err === 'object' &&
+            'response' in err
+              ? (err as { response?: { data?: { detail?: unknown } } }).response?.data?.detail
+              : undefined;
+          window.alert(
+            axiosDetail != null
+              ? String(axiosDetail)
+              : 'Fork failed — only plan2d and cad_image artifacts can be forked.'
+          );
+        });
     }
-  }, [send]);
+  }, [send, selectSession]);
 
   // ── image upload → classify (creates image + typology artifacts) ──
   const onPickImage = useCallback(async (file: File) => {
@@ -192,6 +242,8 @@ export default function App() {
         onNewSession={() => void newSession()}
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
+        onRenameSession={(id, title) => void onRenameSession(id, title)}
+        onDeleteSession={(id) => void onDeleteSession(id)}
       />
 
       {/* ── Chat column ── */}

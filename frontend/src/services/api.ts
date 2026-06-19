@@ -305,6 +305,29 @@ export async function getSession(sessionId: string): Promise<Session> {
   return res.data;
 }
 
+export async function renameSession(sessionId: string, title: string): Promise<Session> {
+  if (USE_MOCK) {
+    await delay(120);
+    const s = MOCK_SESSIONS.find((x) => x.id === sessionId);
+    if (!s) throw new Error('Session not found');
+    s.title = title;
+    s.updated_at = new Date().toISOString();
+    return { ...s };
+  }
+  const res = await axios.patch(`${BASE_URL}/api/chat/sessions/${sessionId}`, { title });
+  return res.data;
+}
+
+export async function deleteSession(sessionId: string): Promise<void> {
+  if (USE_MOCK) {
+    await delay(100);
+    const idx = MOCK_SESSIONS.findIndex((x) => x.id === sessionId);
+    if (idx !== -1) MOCK_SESSIONS.splice(idx, 1);
+    return;
+  }
+  await axios.delete(`${BASE_URL}/api/chat/sessions/${sessionId}`);
+}
+
 // Messages
 
 export async function getMessages(sessionId: string): Promise<Message[]> {
