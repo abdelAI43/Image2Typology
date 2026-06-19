@@ -82,6 +82,44 @@ def touch_session(id: str) -> None:
             db.commit()
 
 
+def rename_session(id: str, title: str) -> Optional[Session]:
+    """Set a session's title. Returns the updated session or None if not found."""
+    with DBSession(_get_engine()) as db:
+        row = db.get(Session, id)
+        if row is None:
+            return None
+        row.title = title
+        row.updated_at = datetime.utcnow()
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+        return _detach(row)
+
+
+def delete_session(id: str) -> bool:
+    """Delete a session and cascade its messages, artifacts, and blob files.
+
+    Returns True if the session existed and was deleted.
+    """
+    with DBSession(_get_engine()) as db:
+        row = db.get(Session, id)
+        if row is None:
+            return False
+        for m in db.exec(select(Message).where(Message.session_id == id)).all():
+            db.delete(m)
+        for a in db.exec(select(Artifact).where(Artifact.session_id == id)).all():
+            db.delete(a)
+        db.delete(row)
+        db.commit()
+
+    # Remove the on-disk blob directory for this session
+    import shutil
+    blob_dir = app_config.DATA_DIR / "sessions" / id
+    if blob_dir.exists():
+        shutil.rmtree(blob_dir, ignore_errors=True)
+    return True
+
+
 # ── Message CRUD ──────────────────────────────────────────────────────────────
 
 def add_message(

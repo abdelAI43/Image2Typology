@@ -74,6 +74,21 @@ async def get_artifacts(session_id: str):
     return [_artifact_dict(a) for a in store.list_artifacts(session_id)]
 
 
+@router.patch("/sessions/{session_id}")
+async def rename_session(session_id: str, title: str = Body(..., embed=True)):
+    sess = store.rename_session(session_id, title)
+    if sess is None:
+        raise HTTPException(status_code=404, detail=f"Session {session_id!r} not found")
+    return sess
+
+
+@router.delete("/sessions/{session_id}")
+async def delete_session(session_id: str):
+    if not store.delete_session(session_id):
+        raise HTTPException(status_code=404, detail=f"Session {session_id!r} not found")
+    return {"deleted": session_id}
+
+
 # ── Session-state helpers ─────────────────────────────────────────────────────
 
 class _ToolError(Exception):

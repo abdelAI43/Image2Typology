@@ -562,6 +562,10 @@ def _export_glb_trimesh(rooms_m: dict[str, tuple], meta: dict[str, dict],
 
         scene.add_geometry(box, node_name=rid)
 
+    # Convert Z-up (our pipeline convention) to Y-up (glTF / three.js) so the floor
+    # plan lies flat on the ground in the viewer instead of standing upright.
+    scene.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2.0, [1, 0, 0]))
+
     # Export to GLB bytes
     with tempfile.NamedTemporaryFile(suffix=".glb", delete=False) as tf:
         tmp = tf.name
