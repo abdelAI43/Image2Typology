@@ -33,6 +33,8 @@ _REPO_ROOT       = Path(__file__).resolve().parents[3]   # .../code
 _FALLBACK_MESH   = _REPO_ROOT / "textured_mesh_hauss.glb"
 # Smaller fallback in case the big one is absent
 _FALLBACK_MESH_S = _REPO_ROOT / "textured_mesh.glb"
+# Last-resort fallback: a real Haussmann mesh that ships in the V2 data dir
+_FALLBACK_MESH_V2 = _REPO_ROOT / "CLAUDE_V2" / "data" / "meshes" / "haussmannian" / "hauss001.glb"
 
 # Default timeout: Hunyuan Pro jobs take up to 5 min in practice; give extra headroom
 DEFAULT_POLL_TIMEOUT_S: int = 600
@@ -40,7 +42,7 @@ DEFAULT_POLL_TIMEOUT_S: int = 600
 
 def _fallback_mesh_path() -> str:
     """Return the path to the best available fallback GLB, or raise."""
-    for candidate in (_FALLBACK_MESH, _FALLBACK_MESH_S):
+    for candidate in (_FALLBACK_MESH, _FALLBACK_MESH_S, _FALLBACK_MESH_V2):
         if candidate.exists():
             logger.info("Hunyuan fallback: using cached mesh %s", candidate)
             return str(candidate)

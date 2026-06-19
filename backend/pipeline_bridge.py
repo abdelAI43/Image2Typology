@@ -42,6 +42,7 @@ from pipeline.footprint import (            # type: ignore[import]
     footprint_from_mesh,
     footprint_from_dims,
     rescale_to_area,
+    floors_from_mesh,
 )
 
 # ── V3 pipeline/validation.py ────────────────────────────────────────────────
@@ -175,7 +176,7 @@ def plot_entry(entry: dict, output_path: str) -> str:
 
 __all__ = [
     # footprint
-    "footprint_from_mesh", "footprint_from_dims", "rescale_to_area",
+    "footprint_from_mesh", "footprint_from_dims", "rescale_to_area", "floors_from_mesh",
     # validation
     "load_corpus", "single_floor", "load_entry", "validate_entry",
     # standards

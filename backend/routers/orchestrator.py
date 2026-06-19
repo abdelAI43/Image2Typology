@@ -331,6 +331,10 @@ _SYSTEM_PROMPT = (
     "→ extract_footprint → retrieve_graph → solve_layout → render_cad (and/or render_plan_2d / "
     "build_3d_from_solver). The solver is the source of truth for the room arrangement; "
     "render_cad only makes it photorealistic.\n"
+    "If the session has a 3D mesh but no footprint yet, do NOT call extract_footprint — "
+    "instead tell the user to open the Floor Editor (a button on the mesh artifact) to set "
+    "the building height and floor levels and choose the floor outline; that produces the "
+    "footprint. extract_footprint is only for the dimensions path (no mesh).\n"
     "Pick the SINGLE next tool that advances the pipeline given what already exists, then stop. "
     "You only choose the tool and its semantic arguments — artifact dependencies are wired "
     "automatically. If the user is asking a question, needs to confirm, or you lack information, "
@@ -362,10 +366,14 @@ def _deterministic_next(sid: str, user_message: str) -> tuple[Optional[str], dic
         return (None, {"message": "Upload or generate a building image so I can classify the typology."})
     if "footprint" not in present:
         dims = _parse_dims(text)
-        if dims or "mesh" in present:
-            return ("extract_footprint", dims or {})
+        if dims:
+            return ("extract_footprint", dims)
+        if "mesh" in present:
+            return (None, {"message": "Mesh ready. Open the Floor Editor (the button on the "
+                                      "mesh card) to set the overall height and floor levels, "
+                                      "then pick the floor outline to use as the footprint."})
         return (None, {"message": "Give me footprint dimensions like `12 x 10 m`, "
-                                  "or generate a mesh so I can extract one."})
+                                  "or generate/upload a mesh to use the Floor Editor."})
     if "graph" not in present:
         return ("retrieve_graph", {})
     if "plan2d" not in present:

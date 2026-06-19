@@ -537,6 +537,99 @@ async def export_3dm(
     return {"artifact": _artifact_dict(artifact), "room_count": len(rooms_m)}
 
 
+# ── 8. /slice_mesh — Floor Editor: preview all floors ─────────────────────────
+
+@router.post("/slice_mesh")
+async def slice_mesh(
+    session_id:       str            = Body(...),
+    mesh_artifact_id: str            = Body(...),
+    target_height_m:  float          = Body(10.0),
+    levels:           Optional[list] = Body(None),
+):
+    """Slice a mesh into floors for the interactive Floor Editor.
+
+    Scales the mesh to target_height_m, then either slices at the explicit `levels`
+    (user-positioned cut planes) or auto-detects floors. Returns each floor's outline
+    + height + centroid for the UI to preview; creates NO artifact (the user picks one
+    via /select_floor).
+    """
+    _require_session(session_id)
+    art = _require_artifact(mesh_artifact_id)
+    if not art.file_path:
+        raise HTTPException(status_code=422, detail="Mesh artifact has no file_path")
+    mesh_abs = app_config.DATA_DIR / art.file_path
+    if not mesh_abs.exists():
+        raise HTTPException(status_code=422, detail=f"Mesh file not found: {mesh_abs}")
+
+    from pipeline_bridge import floors_from_mesh
+    floors = floors_from_mesh(str(mesh_abs), target_height=float(target_height_m), levels=levels)
+
+    out = []
+    for fl in floors:
+        poly = fl.get("polygon")
+        out.append({
+            "index":          fl["index"],
+            "z_m":            fl["z"],
+            "floor_height_m": fl["floor_height"],
+            "area_m2":        fl["area_m2"],
+            "aspect_ratio":   fl["aspect_ratio"],
+            "shape":          fl["shape"],
+            "bbox":           list(fl["bbox"]),
+            "centroid":       fl["centroid"],
+            "polygon_wkt":    poly.wkt if poly is not None else None,
+        })
+    return {"floors": out, "scaled_height_m": float(target_height_m), "n_floors": len(out)}
+
+
+# ── 9. /select_floor — Floor Editor: chosen floor → footprint artifact ────────
+
+@router.post("/select_floor")
+async def select_floor(
+    session_id:       str            = Body(...),
+    mesh_artifact_id: str            = Body(...),
+    polygon_wkt:      str            = Body(...),
+    area_m2:          float          = Body(...),
+    aspect_ratio:     float          = Body(...),
+    shape:            str            = Body(...),
+    floor_config:     Optional[dict] = Body(None),
+):
+    """Turn the floor outline the user chose in the editor into the footprint artifact.
+
+    Produces the same artifact shape as /extract_footprint, so retrieve/solve are
+    unchanged downstream. The full floor configuration is stored for provenance.
+    """
+    _require_session(session_id)
+    mesh_art = _require_artifact(mesh_artifact_id)
+
+    from shapely import wkt as _wkt
+    try:
+        poly = _wkt.loads(polygon_wkt)
+    except Exception:
+        raise HTTPException(status_code=422, detail="Invalid polygon_wkt")
+    if hasattr(poly, "geoms"):
+        poly = max(poly.geoms, key=lambda g: g.area)
+    minx, miny, maxx, maxy = poly.bounds
+
+    payload = {
+        "area_m2":      float(area_m2),
+        "aspect_ratio": float(aspect_ratio),
+        "shape":        shape,
+        "bbox":         [round(minx, 2), round(miny, 2), round(maxx, 2), round(maxy, 2)],
+        "source":       "mesh+floor_editor",
+        "polygon_wkt":  poly.wkt,
+        "floor_config": floor_config or {},
+    }
+    artifact = store.create_artifact(
+        session_id=session_id, type="footprint", source="generated", step="footprint",
+        parent_id=mesh_art.id, payload=payload,
+    )
+    return {
+        "artifact":  _artifact_dict(artifact),
+        "footprint": {"area_m2": float(area_m2), "aspect_ratio": float(aspect_ratio),
+                      "shape": shape, "source": "mesh+floor_editor"},
+    }
+
+
 def _export_glb_trimesh(rooms_m: dict[str, tuple], meta: dict[str, dict],
                          floor_height: float) -> tuple[bytes, int]:
     """Export room prisms as a GLB using trimesh. Returns (bytes, room_count)."""
