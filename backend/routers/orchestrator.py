@@ -170,14 +170,16 @@ async def _exec_classify_typology(sid: str, args: dict):
 
 async def _exec_extract_footprint(sid: str, args: dict):
     width, depth, area = args.get("width_m"), args.get("depth_m"), args.get("area_m2")
-    mesh = _latest(sid, ("mesh",))
-    use_mesh = mesh is not None and width is None and depth is None
-    if not use_mesh and (width is None or depth is None):
-        raise _ToolError("Need footprint dimensions (width_m and depth_m) or a 3D mesh.")
+    if width is None or depth is None:
+        # Meshes are mandatory-routed through the Floor Editor (not auto-extracted).
+        if _latest(sid, ("mesh",)) is not None:
+            raise _ToolError("This session has a 3D mesh — open the Floor Editor (the button on "
+                             "the mesh card) to set floor levels and choose the floor outline; "
+                             "that produces the footprint.")
+        raise _ToolError("Need footprint dimensions (width_m and depth_m), or generate/upload a "
+                         "mesh and use the Floor Editor.")
     res = await tools_router.extract_footprint(
-        session_id=sid,
-        mesh_artifact_id=(mesh.id if use_mesh else None),
-        width_m=width, depth_m=depth, area_m2=area,
+        session_id=sid, mesh_artifact_id=None, width_m=width, depth_m=depth, area_m2=area,
     )
     fp = res["footprint"]
     return (f"extract_footprint → {fp['area_m2']:.0f} m², {fp['shape']}", res["artifact"])
