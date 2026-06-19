@@ -3,6 +3,7 @@ import { Send, Paperclip, Boxes, Cuboid } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import MessageBubble from './components/MessageBubble';
 import Stage3D from './components/Stage3D';
+import FloorEditorModal from './components/FloorEditorModal';
 import {
   getSessions, createSession, getMessages, getArtifacts,
   sendChatMessage, classifyTypology, fileUrl,
@@ -33,6 +34,7 @@ export default function App() {
   const [liveTokens, setLiveTokens]       = useState('');
   const [liveTools, setLiveTools]         = useState<LiveTool[]>([]);
   const [collapsed, setCollapsed]         = useState(false);
+  const [floorEditorMesh, setFloorEditorMesh] = useState<Artifact | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileRef   = useRef<HTMLInputElement>(null);
@@ -190,6 +192,23 @@ export default function App() {
     }
   }, [send, selectSession]);
 
+  // ── floor editor ──
+  const onFloorEditor = useCallback((artifact: Artifact) => {
+    setFloorEditorMesh(artifact);
+  }, []);
+
+  const onFloorEditorSaved = useCallback(async (footprint: Artifact, summary: string) => {
+    setFloorEditorMesh(null);
+    const sid = activeIdRef.current;
+    if (sid) {
+      await selectSession(sid);
+      setMessages((prev) => [
+        ...prev,
+        mkMsg(sid, 'assistant', summary, { artifact_id: footprint.id, artifact: footprint }),
+      ]);
+    }
+  }, [selectSession]);
+
   // ── image upload → classify (creates image + typology artifacts) ──
   const onPickImage = useCallback(async (file: File) => {
     let sid = activeIdRef.current;
@@ -287,7 +306,12 @@ export default function App() {
               </div>
             )}
             {messages.map((m) => (
-              <MessageBubble key={m.id} message={m} onArtifactAction={onArtifactAction} />
+              <MessageBubble
+                key={m.id}
+                message={m}
+                onArtifactAction={onArtifactAction}
+                onFloorEditor={onFloorEditor}
+              />
             ))}
             {liveMessages.map((m, i) => (
               <MessageBubble
@@ -295,6 +319,7 @@ export default function App() {
                 message={m}
                 streaming={m.role === 'assistant'}
                 onArtifactAction={onArtifactAction}
+                onFloorEditor={onFloorEditor}
               />
             ))}
           </div>
@@ -372,6 +397,16 @@ export default function App() {
           <Stage3D url={model3dUrl} />
         </div>
       </aside>
+
+      {/* ── Floor Editor Modal ── */}
+      {floorEditorMesh && activeId && (
+        <FloorEditorModal
+          sessionId={activeId}
+          meshArtifact={floorEditorMesh}
+          onClose={() => setFloorEditorMesh(null)}
+          onSaved={(footprint, summary) => void onFloorEditorSaved(footprint, summary)}
+        />
+      )}
     </>
   );
 }

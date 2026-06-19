@@ -6,6 +6,7 @@ interface Props {
   message: Message;
   streaming?: boolean;
   onArtifactAction: (action: ArtifactAction, artifact: Artifact) => void;
+  onFloorEditor?: (artifact: Artifact) => void;
 }
 
 function ToolTag({ name }: { name: string }) {
@@ -55,7 +56,7 @@ function StreamingCursor() {
   );
 }
 
-export default function MessageBubble({ message, streaming, onArtifactAction }: Props) {
+export default function MessageBubble({ message, streaming, onArtifactAction, onFloorEditor }: Props) {
   const isUser      = message.role === 'user';
   const isAssistant = message.role === 'assistant';
   const isTool      = message.role === 'tool';
@@ -154,6 +155,7 @@ export default function MessageBubble({ message, streaming, onArtifactAction }: 
               artifact={message.artifact}
               toolName={message.tool_name ?? undefined}
               onAction={onArtifactAction}
+              onFloorEditor={onFloorEditor}
             />
           </div>
         )}

@@ -686,3 +686,143 @@ export async function renderCAD(
   });
   return res.data;
 }
+
+// ─── Floor Editor tools ───────────────────────────────────────────────────────
+
+export interface FloorSlice {
+  index: number;
+  z_m: number;
+  floor_height_m: number;
+  area_m2: number;
+  aspect_ratio: number;
+  shape: string;
+  bbox: [number, number, number, number];
+  centroid: [number, number];
+  polygon_wkt: string;
+}
+
+export interface SliceMeshResult {
+  floors: FloorSlice[];
+  scaled_height_m: number;
+  n_floors: number;
+}
+
+export async function sliceMesh(
+  sessionId: string,
+  meshArtifactId: string,
+  targetHeightM: number,
+  levels?: number[]
+): Promise<SliceMeshResult> {
+  if (USE_MOCK) {
+    await delay(600);
+    const h = targetHeightM;
+    const floors: FloorSlice[] = [
+      {
+        index: 0,
+        z_m: 0,
+        floor_height_m: h / 3,
+        area_m2: 82.5,
+        aspect_ratio: 1.65,
+        shape: 'rectangle',
+        bbox: [0, 0, 11, 7.5],
+        centroid: [5.5, 3.75],
+        polygon_wkt: 'POLYGON((0 0, 11 0, 11 7.5, 0 7.5, 0 0))',
+      },
+      {
+        index: 1,
+        z_m: h / 3,
+        floor_height_m: h / 3,
+        area_m2: 76.0,
+        aspect_ratio: 1.58,
+        shape: 'rectangle',
+        bbox: [0, 0, 11, 7.0],
+        centroid: [5.5, 3.5],
+        polygon_wkt: 'POLYGON((0 0, 11 0, 11 7, 0 7, 0 0))',
+      },
+      {
+        index: 2,
+        z_m: (2 * h) / 3,
+        floor_height_m: h / 3,
+        area_m2: 62.0,
+        aspect_ratio: 1.48,
+        shape: 'rectangle',
+        bbox: [0, 0, 10, 6.2],
+        centroid: [5, 3.1],
+        polygon_wkt: 'POLYGON((0 0, 10 0, 10 6.2, 0 6.2, 0 0))',
+      },
+    ];
+    if (levels && levels.length > 0) {
+      return {
+        floors: levels.map((z, i) => ({
+          index: i,
+          z_m: z,
+          floor_height_m: i + 1 < levels.length ? levels[i + 1] - z : h - z,
+          area_m2: 80 - i * 6,
+          aspect_ratio: 1.5,
+          shape: 'rectangle',
+          bbox: [0, 0, 10, (80 - i * 6) / 10],
+          centroid: [5, (80 - i * 6) / 20],
+          polygon_wkt: `POLYGON((0 0, 10 0, 10 ${(80 - i * 6) / 10}, 0 ${(80 - i * 6) / 10}, 0 0))`,
+        })),
+        scaled_height_m: h,
+        n_floors: levels.length,
+      };
+    }
+    return { floors, scaled_height_m: h, n_floors: floors.length };
+  }
+  const res = await axios.post(`${BASE_URL}/api/tools/slice_mesh`, {
+    session_id: sessionId,
+    mesh_artifact_id: meshArtifactId,
+    target_height_m: targetHeightM,
+    ...(levels !== undefined ? { levels } : {}),
+  });
+  return res.data as SliceMeshResult;
+}
+
+export interface SelectFloorResult {
+  artifact: Artifact;
+  footprint: Record<string, unknown>;
+}
+
+export async function selectFloor(
+  sessionId: string,
+  meshArtifactId: string,
+  floor: FloorSlice,
+  floorConfig: Record<string, unknown>
+): Promise<SelectFloorResult> {
+  if (USE_MOCK) {
+    await delay(500);
+    return {
+      artifact: mockArtifact({
+        session_id: sessionId,
+        type: 'footprint',
+        step: 'footprint',
+        payload_json: {
+          area_m2: floor.area_m2,
+          aspect_ratio: floor.aspect_ratio,
+          shape: floor.shape,
+          bbox: floor.bbox,
+          source: 'mesh_slice',
+          floor_index: floor.index,
+          floor_config: floorConfig,
+        },
+      }),
+      footprint: {
+        area_m2: floor.area_m2,
+        aspect_ratio: floor.aspect_ratio,
+        shape: floor.shape,
+        polygon_wkt: floor.polygon_wkt,
+      },
+    };
+  }
+  const res = await axios.post(`${BASE_URL}/api/tools/select_floor`, {
+    session_id: sessionId,
+    mesh_artifact_id: meshArtifactId,
+    polygon_wkt: floor.polygon_wkt,
+    area_m2: floor.area_m2,
+    aspect_ratio: floor.aspect_ratio,
+    shape: floor.shape,
+    floor_config: floorConfig,
+  });
+  return res.data as SelectFloorResult;
+}

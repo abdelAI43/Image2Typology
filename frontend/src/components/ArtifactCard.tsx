@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   CheckCircle, RefreshCw, Edit3, GitBranch, Download,
-  Box, Image as ImageIcon, Grid, Tag, Map, Layers, FileText, Cpu,
+  Box, Image as ImageIcon, Grid, Tag, Map, Layers, FileText, Cpu, Ruler,
 } from 'lucide-react';
 import type { Artifact, ArtifactAction } from '../types';
 import { fileUrl } from '../services/api';
@@ -10,6 +10,7 @@ interface Props {
   artifact: Artifact;
   toolName?: string;
   onAction: (action: ArtifactAction, artifact: Artifact) => void;
+  onFloorEditor?: (artifact: Artifact) => void;
 }
 
 const TYPE_META: Record<
@@ -170,7 +171,7 @@ function ImagePreview({ artifact }: { artifact: Artifact }) {
   );
 }
 
-export default function ArtifactCard({ artifact, toolName, onAction }: Props) {
+export default function ArtifactCard({ artifact, toolName, onAction, onFloorEditor }: Props) {
   const meta = TYPE_META[artifact.type];
   const showImage =
     artifact.file_path &&
@@ -262,7 +263,7 @@ export default function ArtifactCard({ artifact, toolName, onAction }: Props) {
       </div>
 
       {/* Action buttons */}
-      <div style={{ display: 'flex', gap: 4, marginTop: 2 }}>
+      <div style={{ display: 'flex', gap: 4, marginTop: 2, flexWrap: 'wrap' }}>
         {actions.map((a) => (
           <button
             key={a.key}
@@ -294,6 +295,38 @@ export default function ArtifactCard({ artifact, toolName, onAction }: Props) {
             {a.label}
           </button>
         ))}
+
+        {/* Floor Editor button — mesh artifacts only */}
+        {artifact.type === 'mesh' && onFloorEditor && (
+          <button
+            onClick={() => onFloorEditor(artifact)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 4,
+              background: 'var(--amber-dim)',
+              border: '1px solid var(--border-accent)',
+              borderRadius: 4,
+              padding: '4px 8px',
+              color: 'var(--amber)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: 10,
+              cursor: 'pointer',
+              transition: 'background 0.12s, border-color 0.12s',
+              fontWeight: 500,
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,175,60,0.25)';
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.background = 'var(--amber-dim)';
+            }}
+            title="Open Floor Editor to set building height and select base footprint"
+          >
+            <Ruler size={11} />
+            Floor Editor
+          </button>
+        )}
       </div>
     </div>
   );
