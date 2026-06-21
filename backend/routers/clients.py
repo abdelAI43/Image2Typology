@@ -11,12 +11,14 @@ fallback) inside the Track C client functions, so these routes never hard-block.
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, Body, HTTPException
 
 import app_config
+import mesh_io
 import store
 from clients import gemini, hunyuan
 
@@ -56,6 +58,19 @@ def _clean_typology_label(graph_id: str) -> str:
     return label.replace("_", " ").strip() or "apartment"
 
 
+def _latest_in_session(session_id: str, art_type: str):
+    arts = [a for a in store.list_artifacts(session_id) if a.type == art_type]
+    return arts[-1] if arts else None
+
+
+def _building_description(session_id: str) -> Optional[str]:
+    """Earliest image artifact's prompt = the user's building description (CAD style hint)."""
+    for a in store.list_artifacts(session_id):
+        if a.type == "image" and a.payload_json and a.payload_json.get("prompt"):
+            return a.payload_json["prompt"]
+    return None
+
+
 # ── 1. /generate_building_image ───────────────────────────────────────────────
 
 @router.post("/generate_building_image")
@@ -68,7 +83,9 @@ async def generate_building_image(
     """Text prompt → exterior building image (Gemini Nano Banana Pro)."""
     _require_session(session_id)
 
-    png_bytes = gemini.generate_building_image(prompt, aspect_ratio=aspect_ratio)
+    # Offload the blocking SDK call so the event loop stays free (other requests
+    # like rename / list-sessions must not block while an image is rendering).
+    png_bytes = await asyncio.to_thread(gemini.generate_building_image, prompt, aspect_ratio)
     source = "cached" if app_config.DEMO_MODE else "generated"
 
     artifact = store.create_artifact(
@@ -110,15 +127,29 @@ async def generate_mesh(
             detail="Provide either prompt OR an image_artifact_id that has a stored image",
         )
 
-    result   = hunyuan.generate_mesh_job(prompt=prompt, image_path=image_path, mode=mode)
-    glb_path = result.get("glb_path")
-    if not glb_path or not Path(glb_path).exists():
+    # Hunyuan often returns OBJ (inside a ZIP) even when GLB is requested. Generate
+    # AND normalise to real GLB in one worker thread so (a) the long poll never blocks
+    # the event loop and (b) the viewer's glTF loader gets genuine GLB bytes — storing
+    # OBJ bytes under a .glb name was why the mesh silently failed to appear.
+    def _generate_and_normalize():
+        res = hunyuan.generate_mesh_job(prompt=prompt, image_path=image_path, mode=mode)
+        gp = res.get("glb_path")
+        if not gp or not Path(gp).exists():
+            return res, None
+        # Hunyuan Pro returns OBJ (+ .mtl + texture in the same folder); trimesh converts
+        # that to GLB WITH the texture embedded. If a real GLB ever comes back (e.g. Rapid
+        # mode, or the cached fallback), keep it raw to preserve embedded textures.
+        if str(gp).lower().endswith(".glb"):
+            return res, Path(gp).read_bytes()
+        return res, mesh_io.to_glb_bytes(gp)
+
+    result, glb_bytes = await asyncio.to_thread(_generate_and_normalize)
+    if glb_bytes is None:
         raise HTTPException(
             status_code=502,
             detail=f"Mesh generation produced no file (status={result.get('status')})",
         )
 
-    glb_bytes = Path(glb_path).read_bytes()
     artifact  = store.create_artifact(
         session_id=session_id,
         type="mesh",
@@ -174,16 +205,24 @@ async def render_cad(
     graph_id = graph_art.payload_json.get("graph_id", "")
     typology = _clean_typology_label(graph_id)
 
-    rooms_m = {rid: tuple(r) for rid, r in plan_art.payload_json["rooms_m"].items()}
     fp_m    = tuple(plan_art.payload_json.get("footprint_m", [10.0, 10.0]))
 
-    # Deterministic 2D plan PNG = the spatial seed Nano Banana refines
-    from render.plan2d import render_plan
-    plan_png = render_plan(rooms_m, entry, fp_m)
+    # NEW approach: give Nano Banana the footprint OUTLINE (the exact canvas) + the
+    # topology graph + the user's building description, and let it resolve the layout —
+    # instead of forcing it to trace the rule-based solver plan (which leaves dead space
+    # on irregular footprints). The topology graph stays the source of truth.
+    fp_art      = _latest_in_session(session_id, "footprint")
+    polygon_wkt = fp_art.payload_json.get("polygon_wkt") if (fp_art and fp_art.payload_json) else None
+    style_desc  = _building_description(session_id)
+    node_png    = _blob_bytes(graph_art)   # retrieve_graph stored the node-graph PNG here
 
-    node_png = _blob_bytes(graph_art)   # retrieve_graph stored the node-graph PNG here
+    def _render():
+        from render.plan2d import render_outline
+        outline_png = render_outline(footprint_m=fp_m, polygon_wkt=polygon_wkt)
+        return gemini.render_cad(outline_png, node_png, typology, style, entry,
+                                 style_description=style_desc)
 
-    cad_bytes = gemini.render_cad(plan_png, node_png, typology, style, entry)
+    cad_bytes = await asyncio.to_thread(_render)
     source    = "cached" if app_config.DEMO_MODE else "generated"
 
     artifact = store.create_artifact(
@@ -222,7 +261,7 @@ async def edit_plan(
     if sketch_artifact_id is not None:
         sketch_bytes = _blob_bytes(_require_artifact(sketch_artifact_id))
 
-    edited = gemini.edit_plan(cad_bytes, sketch_bytes, instruction)
+    edited = await asyncio.to_thread(gemini.edit_plan, cad_bytes, sketch_bytes, instruction)
     source = "cached" if app_config.DEMO_MODE else "generated"
 
     artifact = store.create_artifact(

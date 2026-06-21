@@ -64,8 +64,9 @@ async def fork(
 
     raise HTTPException(
         status_code=422,
-        detail=f"Forking is supported on layout (plan2d) and CAD (cad_image) artifacts, "
-               f"not {art.type!r}.",
+        detail=(f"Forking creates variants of a layout (plan2d) or CAD (cad_image), not "
+                f"{art.type!r}. To use a different 3D mesh, drag-and-drop or upload a mesh "
+                f"file in the chat — it goes through the Floor Editor to set the footprint."),
     )
 
 

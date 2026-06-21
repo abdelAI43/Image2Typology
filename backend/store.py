@@ -240,6 +240,32 @@ def get_children(parent_id: str) -> list[Artifact]:
         return [_detach(r) for r in rows]
 
 
+def list_assets(types: tuple[str, ...] = ("image", "mesh")) -> list[Artifact]:
+    """UNIQUE assets (de-duplicated by content hash) of the given types across ALL
+    sessions, newest first.
+
+    Powers the cross-session asset library: every image/mesh ever used can be re-attached
+    into a new chat, but each distinct file is shown only ONCE even when the same content
+    was generated / uploaded / attached into several sessions.
+    """
+    with DBSession(_get_engine()) as db:
+        rows = db.exec(
+            select(Artifact)
+            .where(Artifact.type.in_(types))          # type: ignore[attr-defined]
+            .where(Artifact.file_path.is_not(None))   # only assets with a blob
+            .order_by(Artifact.created_at.desc())
+        ).all()
+        seen: set[str] = set()
+        uniq: list[Artifact] = []
+        for r in rows:
+            key = r.file_hash or r.id        # content-address; fall back to id if no hash
+            if key in seen:
+                continue
+            seen.add(key)
+            uniq.append(_detach(r))
+        return uniq
+
+
 # ── Serialization ─────────────────────────────────────────────────────────────
 
 def artifact_to_dict(art) -> Optional[dict]:

@@ -1,12 +1,13 @@
 import {
   Suspense, Component, type ReactNode,
-  useState, useEffect, useRef, useCallback,
+  useState, useEffect, useRef, useCallback, useMemo,
 } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Bounds, useGLTF } from '@react-three/drei';
+import * as THREE from 'three';
 import { X, Plus, Trash2, Layers, AlertTriangle, Loader2, CheckCircle2 } from 'lucide-react';
 import type { Artifact } from '../types';
-import { sliceMesh, selectFloor } from '../services/api';
+import { sliceMesh, selectFloor, getArtifacts } from '../services/api';
 import type { FloorSlice } from '../services/api';
 import { fileUrl } from '../services/api';
 
@@ -90,9 +91,68 @@ function PolygonPreview({ wkt, selected }: { wkt: string; selected: boolean }) {
 
 // ─── 3D model loader ─────────────────────────────────────────────────────────
 
-function ModelMesh({ url }: { url: string }) {
+// Mesh + horizontal cut planes. Clones the cached GLTF so this modal owns its own
+// object3D (otherwise it re-parents the shared scene out of the main viewer, which
+// then goes blank on close); dispose={null} keeps shared geometry/materials alive.
+function MeshScene({
+  url, floors, selectedIndex, targetH,
+}: {
+  url: string;
+  floors: FloorSlice[];
+  selectedIndex: number;
+  targetH: number;
+}) {
   const { scene } = useGLTF(url);
-  return <primitive object={scene} />;
+
+  const { model, box } = useMemo(() => {
+    const clone = scene.clone(true);
+    clone.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!(mesh as unknown as { isMesh?: boolean }).isMesh) return;
+      if (mesh.geometry && !mesh.geometry.attributes.normal) mesh.geometry.computeVertexNormals();
+      const fix = (mat: THREE.Material) => {
+        const m = mat as THREE.MeshStandardMaterial;
+        if (m && 'metalness' in m) {
+          m.metalness = 0;
+          m.roughness = Math.max(m.roughness ?? 0.6, 0.6);
+          m.needsUpdate = true;
+        }
+      };
+      const mm = mesh.material as THREE.Material | THREE.Material[] | undefined;
+      if (Array.isArray(mm)) mm.forEach(fix);
+      else if (mm) fix(mm);
+    });
+    return { model: clone, box: new THREE.Box3().setFromObject(clone) };
+  }, [scene]);
+
+  const minY = box.min.y;
+  const height = Math.max(box.max.y - box.min.y, 1e-3);
+  const cx = (box.min.x + box.max.x) / 2;
+  const cz = (box.min.z + box.max.z) / 2;
+  const planeSize = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 1.08;
+
+  return (
+    <>
+      <primitive object={model} dispose={null} />
+      {floors.map((f) => {
+        const frac = targetH > 0 ? Math.min(Math.max(f.z_m / targetH, 0), 1) : 0;
+        const y = minY + frac * height;              // building height runs along Y in the viewer
+        const sel = f.index === selectedIndex;
+        return (
+          <mesh key={f.index} position={[cx, y, cz]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[planeSize, planeSize]} />
+            <meshBasicMaterial
+              color={sel ? '#ffaf3c' : '#6382b4'}
+              opacity={sel ? 0.22 : 0.1}
+              transparent
+              side={THREE.DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
+        );
+      })}
+    </>
+  );
 }
 
 class GLBBoundary extends Component<
@@ -111,40 +171,6 @@ class GLBBoundary extends Component<
   }
 }
 
-// Cut-plane lines overlay — horizontal lines across a transparent plane
-function CutPlanes({
-  floors,
-  selectedIndex,
-  targetH,
-}: {
-  floors: FloorSlice[];
-  selectedIndex: number;
-  targetH: number;
-}) {
-  return (
-    <group>
-      {floors.map((f) => {
-        const yFrac = targetH > 0 ? f.z_m / targetH : 0;
-        // Map to model space: Bounds normalises the mesh to ~1 unit height.
-        // We use yFrac * 2 - 1 as a rough position in the bounding box.
-        const y = yFrac * 2;
-        const isSelected = f.index === selectedIndex;
-        return (
-          <mesh key={f.index} position={[0, y, 0]} rotation={[0, 0, 0]}>
-            <planeGeometry args={[6, 6]} />
-            <meshBasicMaterial
-              color={isSelected ? '#ffaf3c' : '#6382b4'}
-              opacity={isSelected ? 0.18 : 0.08}
-              transparent
-              depthWrite={false}
-            />
-          </mesh>
-        );
-      })}
-    </group>
-  );
-}
-
 // ─── Spinner ─────────────────────────────────────────────────────────────────
 
 function Spinner({ size = 16 }: { size?: number }) {
@@ -155,7 +181,7 @@ function Spinner({ size = 16 }: { size?: number }) {
   );
 }
 
-// ─── Numeric input ────────────────────────────────────────────────────────────
+// ─── Numeric input — commits on Enter or blur, not on every keystroke ─────────
 
 function NumInput({
   value, min, max, step = 0.1, onChange, width = 64,
@@ -163,17 +189,35 @@ function NumInput({
   value: number; min: number; max: number; step?: number;
   onChange: (v: number) => void; width?: number;
 }) {
+  const [draft, setDraft] = useState(value.toFixed(1));
+
+  // Re-sync draft when the controlled value changes from outside
+  useEffect(() => {
+    setDraft(value.toFixed(1));
+  }, [value]);
+
+  const commit = useCallback(() => {
+    const v = parseFloat(draft);
+    if (!isNaN(v)) {
+      const clamped = Math.min(max, Math.max(min, v));
+      onChange(clamped);
+      setDraft(clamped.toFixed(1));
+    } else {
+      // Revert to last valid value
+      setDraft(value.toFixed(1));
+    }
+  }, [draft, min, max, onChange, value]);
+
   return (
     <input
       type="number"
-      value={value.toFixed(1)}
+      value={draft}
       min={min}
       max={max}
       step={step}
-      onChange={(e) => {
-        const v = parseFloat(e.target.value);
-        if (!isNaN(v)) onChange(Math.min(max, Math.max(min, v)));
-      }}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
       style={{
         width,
         background: 'var(--bg-base)',
@@ -224,18 +268,35 @@ export default function FloorEditorModal({ sessionId, meshArtifact, onClose, onS
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [customLevels, setCustomLevels] = useState<number[] | undefined>(undefined);
-  const [glbFailed, setGlbFailed] = useState(false);
+
+  // Keep a ref that is always current so doSlice callback can read it without
+  // capturing a stale closure value.
+  const selectedIndexRef = useRef(0);
+  selectedIndexRef.current = selectedIndex;
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // preserveSelection=false → reset to 0 (initial mount only)
+  // preserveSelection=true  → clamp existing index to new range
   const doSlice = useCallback(
-    async (h: number, lvls: number[] | undefined) => {
+    async (h: number, lvls: number[] | undefined, preserveSelection: boolean) => {
       setLoading(true);
       setError(null);
       try {
         const res = await sliceMesh(sessionId, meshArtifact.id, h, lvls);
         setFloors(res.floors);
-        setSelectedIndex(0);
+        if (preserveSelection) {
+          const clamped = Math.min(selectedIndexRef.current, Math.max(0, res.floors.length - 1));
+          setSelectedIndex(clamped);
+        } else {
+          // Default to the floor with the largest area so we avoid tiny ground-level cross-sections
+          let largestIdx = 0;
+          let largestArea = -1;
+          res.floors.forEach((f, i) => {
+            if (f.area_m2 > largestArea) { largestArea = f.area_m2; largestIdx = i; }
+          });
+          setSelectedIndex(largestIdx);
+        }
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Slicing failed');
       } finally {
@@ -245,16 +306,67 @@ export default function FloorEditorModal({ sessionId, meshArtifact, onClose, onS
     [sessionId, meshArtifact.id]
   );
 
-  // Initial slice on mount
+  // ── On mount: attempt to restore a previously saved floor_config ─────────
+  const restoredRef = useRef(false);
   useEffect(() => {
-    void doSlice(10, undefined);
-  }, [doSlice]);
+    if (restoredRef.current) return;
+    restoredRef.current = true;
 
-  // Debounced re-slice when height or levels change
+    void (async () => {
+      try {
+        const arts = await getArtifacts(sessionId);
+        // Find the most recent footprint that (a) is a child of this mesh artifact
+        // or (b) has floor_config in its payload. Prefer parent_id match.
+        const footprints = arts.filter(
+          (a) => a.type === 'footprint' && a.payload_json?.floor_config != null
+        );
+        const saved =
+          footprints.find((a) => a.parent_id === meshArtifact.id) ??
+          (footprints.length > 0 ? footprints[footprints.length - 1] : null);
+
+        if (saved) {
+          const fc = saved.payload_json!.floor_config as {
+            target_height_m: number;
+            selected_index: number;
+            floors: Array<{ z_m: number; floor_height_m: number }>;
+          };
+          const restoredH = fc.target_height_m ?? 10;
+          const restoredIdx = fc.selected_index ?? 0;
+          const restoredLevels = fc.floors?.map((f) => f.z_m);
+
+          setTargetHeight(restoredH);
+          if (restoredLevels?.length) setCustomLevels(restoredLevels);
+
+          // Slice at restored levels; then set the saved selected index
+          setLoading(true);
+          setError(null);
+          try {
+            const res = await sliceMesh(sessionId, meshArtifact.id, restoredH, restoredLevels);
+            setFloors(res.floors);
+            const clamped = Math.min(restoredIdx, Math.max(0, res.floors.length - 1));
+            setSelectedIndex(clamped);
+            selectedIndexRef.current = clamped;
+          } catch (e) {
+            setError(e instanceof Error ? e.message : 'Slicing failed');
+          } finally {
+            setLoading(false);
+          }
+          return; // skip the default initial slice below
+        }
+      } catch {
+        // If artifact fetch fails just fall through to default slice
+      }
+
+      // Default initial slice (no saved config)
+      void doSlice(10, undefined, false);
+    })();
+  }, [sessionId, meshArtifact.id, doSlice]);
+
+  // Debounced re-slice when height or levels change (preserves selection)
   const scheduleSlice = useCallback(
     (h: number, lvls: number[] | undefined) => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
-      debounceRef.current = setTimeout(() => void doSlice(h, lvls), 250);
+      debounceRef.current = setTimeout(() => void doSlice(h, lvls, true), 250);
     },
     [doSlice]
   );
@@ -415,16 +527,18 @@ export default function FloorEditorModal({ sessionId, meshArtifact, onClose, onS
                 <directionalLight position={[6, 12, 6]} intensity={1.0} />
                 <directionalLight position={[-5, 3, -3]} intensity={0.3} />
                 <gridHelper args={[30, 30, '#1e2a3a', '#111926']} position={[0, -0.01, 0]} />
-                <GLBBoundary onError={() => setGlbFailed(true)}>
+                <GLBBoundary onError={() => {}}>
                   <Suspense fallback={null}>
                     <Bounds fit clip observe margin={1.3}>
-                      <ModelMesh url={glbUrl} />
+                      <MeshScene
+                        url={glbUrl}
+                        floors={floors}
+                        selectedIndex={selectedIndex}
+                        targetH={targetHeight}
+                      />
                     </Bounds>
                   </Suspense>
                 </GLBBoundary>
-                {floors.length > 0 && !glbFailed && (
-                  <CutPlanes floors={floors} selectedIndex={selectedIndex} targetH={targetHeight} />
-                )}
                 <OrbitControls makeDefault enableDamping dampingFactor={0.08} />
               </Canvas>
             ) : (

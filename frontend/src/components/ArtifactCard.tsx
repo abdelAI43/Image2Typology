@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import type { Artifact, ArtifactAction } from '../types';
 import { fileUrl } from '../services/api';
+import Lightbox from './Lightbox';
 
 interface Props {
   artifact: Artifact;
@@ -141,7 +142,7 @@ function PayloadSummary({ artifact }: { artifact: Artifact }) {
   return null;
 }
 
-function ImagePreview({ artifact }: { artifact: Artifact }) {
+function ImagePreview({ artifact, onOpenLightbox }: { artifact: Artifact; onOpenLightbox: () => void }) {
   const [err, setErr] = useState(false);
   if (!artifact.file_path) return null;
   const url = fileUrl(artifact.file_path);
@@ -157,15 +158,20 @@ function ImagePreview({ artifact }: { artifact: Artifact }) {
     );
   }
   return (
-    <div style={{
-      borderRadius: 4, overflow: 'hidden',
-      border: '1px solid var(--border-subtle)', maxHeight: 180,
-    }}>
+    <div
+      style={{
+        borderRadius: 4, overflow: 'hidden',
+        border: '1px solid var(--border-subtle)', maxHeight: 180,
+        cursor: 'pointer',
+      }}
+      onClick={onOpenLightbox}
+      title="Click to enlarge"
+    >
       <img
         src={url}
         alt={`${artifact.type} preview`}
         onError={() => setErr(true)}
-        style={{ width: '100%', height: 'auto', maxHeight: 180, objectFit: 'cover', display: 'block' }}
+        style={{ width: '100%', height: 'auto', maxHeight: 180, objectFit: 'contain', display: 'block' }}
       />
     </div>
   );
@@ -173,9 +179,12 @@ function ImagePreview({ artifact }: { artifact: Artifact }) {
 
 export default function ArtifactCard({ artifact, toolName, onAction, onFloorEditor }: Props) {
   const meta = TYPE_META[artifact.type];
+  const [lightbox, setLightbox] = useState(false);
   const showImage =
     artifact.file_path &&
-    (artifact.type === 'image' || artifact.type === 'cad_image');
+    (artifact.type === 'image' ||
+      artifact.type === 'cad_image' ||
+      (artifact.type === 'graph' && artifact.file_path.endsWith('.png')));
 
   const actions: Array<{ key: ArtifactAction; icon: React.ReactNode; label: string }> = [
     { key: 'confirm',    icon: <CheckCircle size={11} />,  label: 'Confirm' },
@@ -241,7 +250,18 @@ export default function ArtifactCard({ artifact, toolName, onAction, onFloorEdit
       </div>
 
       {/* Image preview */}
-      {showImage && <ImagePreview artifact={artifact} />}
+      {showImage && (
+        <>
+          <ImagePreview artifact={artifact} onOpenLightbox={() => setLightbox(true)} />
+          {lightbox && artifact.file_path && (
+            <Lightbox
+              src={fileUrl(artifact.file_path)}
+              filename={artifact.file_path.split('/').pop()}
+              onClose={() => setLightbox(false)}
+            />
+          )}
+        </>
+      )}
 
       {/* Payload summary */}
       <PayloadSummary artifact={artifact} />

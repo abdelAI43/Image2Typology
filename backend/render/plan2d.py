@@ -87,6 +87,58 @@ def _wrap_label(text: str, max_chars: int = 12) -> str:
     return text[:max_chars].replace("_", " ") + "\n" + text[max_chars:].replace("_", " ")
 
 
+def render_outline(
+    footprint_m: Optional[tuple] = None,
+    polygon_wkt: Optional[str] = None,
+    dpi: int = 160,
+) -> bytes:
+    """Draw ONLY the footprint boundary (clean, on white) — the blank canvas an
+    image model is asked to fill with an architecturally-resolved plan.
+
+    Prefers the real polygon (polygon_wkt) so non-rectangular footprints are honoured;
+    falls back to a (W, D) rectangle.
+    """
+    coords = None
+    if polygon_wkt:
+        try:
+            from shapely import wkt as _wkt
+            poly = _wkt.loads(polygon_wkt)
+            if hasattr(poly, "geoms"):
+                poly = max(poly.geoms, key=lambda g: g.area)
+            coords = list(poly.exterior.coords)
+        except Exception:
+            coords = None
+    if not coords:
+        W, D = (float(footprint_m[0]), float(footprint_m[1])) if footprint_m else (10.0, 10.0)
+        coords = [(0, 0), (W, 0), (W, D), (0, D), (0, 0)]
+
+    xs = [c[0] for c in coords]
+    ys = [c[1] for c in coords]
+    W = max(xs) - min(xs)
+    D = max(ys) - min(ys)
+    scale = min(10.0 / max(W, D, 1e-6), 1.2)
+    fig, ax = plt.subplots(figsize=(max(4.0, min(W * scale, 12.0)),
+                                    max(3.5, min(D * scale, 12.0))), dpi=dpi)
+    fig.patch.set_facecolor("white")
+    ax.set_facecolor("white")
+
+    ring = coords[:-1] if (len(coords) > 1 and coords[0] == coords[-1]) else coords
+    ax.add_patch(mpatches.Polygon(
+        ring, closed=True, facecolor="#FAFAF7", edgecolor="#111111", linewidth=3.0, zorder=2))
+
+    pad = max(W, D) * 0.06
+    ax.set_xlim(min(xs) - pad, max(xs) + pad)
+    ax.set_ylim(min(ys) - pad, max(ys) + pad)
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=dpi, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    buf.seek(0)
+    return buf.read()
+
+
 def render_plan(
     rooms_m: dict[str, tuple],
     entry: dict,

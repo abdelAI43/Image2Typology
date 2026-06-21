@@ -11,6 +11,7 @@ Endpoints (all under /api/tools):
 
 from __future__ import annotations
 
+import asyncio
 import io
 import json
 import os
@@ -23,6 +24,7 @@ from fastapi.responses import JSONResponse
 from PIL import Image
 
 import app_config
+import mesh_io
 import store
 from pipeline_bridge import (
     # footprint
@@ -180,12 +182,88 @@ async def classify_typology_endpoint(
         },
     )
 
+    # Attach chat messages so the uploaded image + typology cards render (and persist
+    # on reload). Without this, an uploaded image leaves no visible trace in the chat.
+    store.add_message(
+        session_id, "tool", f"Uploaded image: {image.filename or 'image'}",
+        tool_name="upload_image", artifact_id=img_artifact.id,
+    )
+    store.add_message(
+        session_id, "tool",
+        f"classify_typology → {result['typology']} (similarity {result['confidence']:.2f})",
+        tool_name="classify_typology", artifact_id=typology_artifact.id,
+    )
+    store.add_message(
+        session_id, "assistant",
+        f"We think the typology that would best fit this building is **{result['typology']}** "
+        f"(CLIP similarity {round(result['confidence'] * 100)}%). The typology you choose drives the "
+        f"floor-plan arrangement — it isn't a claim about what the building actually is. "
+        f"Keep it, or switch (e.g. say \"use existenzminimum\").",
+    )
+
     return {
         "artifact":          _artifact_dict(typology_artifact),
         "typology":          result["typology"],
         "confidence":        result["confidence"],
         "normalized_scores": result.get("normalized_scores", {}),
     }
+
+
+# ── 2b. /upload_mesh — user-provided 3D mesh → mesh artifact ──────────────────
+
+@router.post("/upload_mesh")
+async def upload_mesh(
+    session_id: str        = Form(...),
+    mesh:       UploadFile = File(...),
+):
+    """Accept a user-uploaded mesh (GLB/OBJ/STL/FBX/PLY/glTF) and store it as a
+    ``mesh`` artifact, normalised to self-contained GLB so the viewer + Floor Editor
+    can load it. Lets a session start from (or inject) an existing mesh."""
+    _require_session(session_id)
+
+    raw = await mesh.read()
+    if not raw:
+        raise HTTPException(status_code=422, detail="Empty mesh upload")
+
+    suffix = (Path(mesh.filename or "mesh.glb").suffix or ".glb").lower()
+    if suffix == ".glb":
+        # Already viewer-ready and self-contained — store raw so EMBEDDED TEXTURES
+        # survive. (A trimesh re-export silently drops glTF textures, which is why an
+        # uploaded mesh came in untextured while the raw-copied library mesh kept its.)
+        glb_bytes = raw
+    else:
+        # OBJ/STL/FBX/PLY/glTF → normalise to GLB via trimesh (geometry only; a single
+        # uploaded OBJ does not carry its separate .mtl/texture files).
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tf:
+            tf.write(raw)
+            tmp = tf.name
+        try:
+            glb_bytes = await asyncio.to_thread(mesh_io.to_glb_bytes, tmp)
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail=f"Could not read mesh file: {exc}")
+        finally:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+
+    artifact = store.create_artifact(
+        session_id=session_id,
+        type="mesh",
+        source="uploaded",
+        step="mesh",
+        blob_bytes=glb_bytes,
+        ext="glb",
+        mime="model/gltf-binary",
+        payload={"filename": mesh.filename, "uploaded": True},
+    )
+    # Attach a chat message so the mesh card (with the Floor Editor button) renders
+    # and survives reload — without this the upload is invisible in the transcript.
+    store.add_message(
+        session_id, "tool", f"Uploaded mesh: {mesh.filename or 'mesh'}",
+        tool_name="upload_mesh", artifact_id=artifact.id,
+    )
+    return {"artifact": _artifact_dict(artifact)}
 
 
 # ── 3. /retrieve_graph ────────────────────────────────────────────────────────
@@ -199,14 +277,21 @@ async def retrieve_graph(
     aspect_ratio: Optional[float]= Body(None),
     shape:        Optional[str] = Body(None),
     k:            int            = Body(3),
+    exclude:      Optional[list] = Body(None),
+    graph_id:     Optional[str]  = Body(None),
 ):
-    """Retrieve the best-fitting typology graphs from the curated corpus."""
+    """Retrieve the best-fitting typology graphs from the curated corpus.
+
+    ``graph_id`` forces a specific graph; otherwise ``exclude`` (graph_ids already
+    tried this session) lets 'regenerate' cycle to the next-best variant.
+    """
     _require_session(session_id)
 
     corpus  = single_floor(load_corpus())
+    # Wider candidate set so exclusion/selection has alternatives to choose from.
     results = retrieve(corpus, typology, area_m2,
                        bed_count=bed_count, aspect_ratio=aspect_ratio,
-                       shape=shape, k=k)
+                       shape=shape, k=max(k, 8))
 
     if not results:
         raise HTTPException(
@@ -215,9 +300,17 @@ async def retrieve_graph(
                    f"(area={area_m2}, beds={bed_count})",
         )
 
-    top    = results[0]
+    # Choose: explicit graph_id wins → else best not in `exclude` → else top match.
+    top = None
+    if graph_id:
+        top = next((r for r in results if r["graph_id"] == graph_id), None)
+    if top is None and exclude:
+        ex = set(exclude)
+        top = next((r for r in results if r["graph_id"] not in ex), None)
+    if top is None:
+        top = results[0]
     entry  = top["entry"]
-    runner = results[1] if len(results) > 1 else None
+    runner = next((r for r in results if r["graph_id"] != top["graph_id"]), None)
 
     # Explanation (template, no LLM)
     query_dict = {
@@ -651,7 +744,9 @@ def _export_glb_trimesh(rooms_m: dict[str, tuple], meta: dict[str, dict],
             r, g, b = int(hex_color[0:2], 16), int(hex_color[2:4], 16), int(hex_color[4:6], 16)
         except (ValueError, IndexError):
             r, g, b = 204, 204, 204
-        box.visual.face_colors = np.array([[r, g, b, 180]] * len(box.faces), dtype=np.uint8)
+        # Opaque rooms (alpha 255) so the frontend edge overlay reads clearly on the
+        # dark viewer background (translucent pastel blocks were hard to tell apart).
+        box.visual.face_colors = np.array([[r, g, b, 255]] * len(box.faces), dtype=np.uint8)
 
         scene.add_geometry(box, node_name=rid)
 

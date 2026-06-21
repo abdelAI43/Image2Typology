@@ -1,12 +1,56 @@
-import { Suspense, Component, type ReactNode } from 'react';
+import { Suspense, Component, type ReactNode, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Bounds, useGLTF } from '@react-three/drei';
 import { Box } from 'lucide-react';
+import * as THREE from 'three';
 
 /** Loads a GLB/GLTF from a URL. Keyed by url upstream so it remounts on change. */
-function Model({ url }: { url: string }) {
+function Model({ url, edges = false }: { url: string; edges?: boolean }) {
   const { scene } = useGLTF(url);
-  return <primitive object={scene} />;
+
+  // Clone the cached scene so THIS viewer owns its own object3D. The Floor Editor
+  // loads the same GLB; without a clone, opening it re-parents the shared scene out
+  // of here (and disposing it on close empties this viewer). dispose={null} keeps the
+  // shared geometry/materials alive across both. Metalness fix applied to the clone
+  // (trimesh GLBs export metallic PBR mats that render black with no env map).
+  const model = useMemo(() => {
+    const clone = scene.clone(true);
+    const meshesToOutline: THREE.Mesh[] = [];
+    clone.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      if (obj.geometry && !obj.geometry.attributes.normal) {
+        obj.geometry.computeVertexNormals();
+      }
+      const fixMaterial = (mat: THREE.Material) => {
+        if (mat instanceof THREE.MeshStandardMaterial || mat instanceof THREE.MeshPhysicalMaterial) {
+          mat.metalness = 0;
+          mat.roughness = Math.max(mat.roughness, 0.6);
+          if (!mat.map) {
+            const c = mat.color;
+            const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+            if (lum < 0.05) mat.color.set(new THREE.Color('#b8bec9'));
+          }
+          mat.needsUpdate = true;
+        }
+      };
+      if (Array.isArray(obj.material)) obj.material.forEach(fixMaterial);
+      else if (obj.material) fixMaterial(obj.material);
+      if (edges) meshesToOutline.push(obj);
+    });
+    // Add crisp boundary lines for each room mesh when edges mode is on
+    if (edges) {
+      meshesToOutline.forEach((mesh) => {
+        const lines = new THREE.LineSegments(
+          new THREE.EdgesGeometry(mesh.geometry, 25),
+          new THREE.LineBasicMaterial({ color: '#0d1117', transparent: true, opacity: 0.9 }),
+        );
+        mesh.add(lines);
+      });
+    }
+    return clone;
+  }, [scene, edges]);
+
+  return <primitive object={model} dispose={null} />;
 }
 
 /** Catches loader failures (bad/missing GLB) so the viewer degrades gracefully. */
@@ -51,9 +95,11 @@ function Placeholder({ label }: { label: string }) {
 interface Props {
   /** Absolute URL to a .glb/.gltf, or null when nothing has been built yet. */
   url: string | null;
+  /** When true, draw crisp EdgeGeometry outlines on every mesh (use for 3D Layout). */
+  edges?: boolean;
 }
 
-export default function Stage3D({ url }: Props) {
+export default function Stage3D({ url, edges = false }: Props) {
   if (!url) return <Placeholder label="3D model appears here" />;
 
   return (
@@ -72,7 +118,7 @@ export default function Stage3D({ url }: Props) {
       <GLBErrorBoundary onError={() => {}}>
         <Suspense fallback={null}>
           <Bounds fit clip observe margin={1.25}>
-            <Model url={url} />
+            <Model url={url} edges={edges} />
           </Bounds>
         </Suspense>
       </GLBErrorBoundary>

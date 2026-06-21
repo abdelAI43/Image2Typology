@@ -672,6 +672,81 @@ export async function generateBuildingImage(sessionId: string, prompt: string) {
   return res.data;
 }
 
+export async function uploadMesh(sessionId: string, file: File): Promise<{ artifact: Artifact }> {
+  if (USE_MOCK) {
+    await delay(900);
+    return {
+      artifact: mockArtifact({
+        session_id: sessionId,
+        type: 'mesh',
+        step: 'mesh',
+        mime: 'model/gltf-binary',
+        file_path: 'sessions/' + sessionId + '/model.glb',
+        source: 'uploaded',
+      }),
+    };
+  }
+  const fd = new FormData();
+  fd.append('session_id', sessionId);
+  fd.append('mesh', file);
+  const res = await axios.post(`${BASE_URL}/api/tools/upload_mesh`, fd);
+  return res.data;
+}
+
+// ─── Asset library ────────────────────────────────────────────────────────────
+
+// Server enriches each asset with a display label + a thumbnail path (a mesh's
+// thumbnail is the source building image it was generated from, if any).
+export type AssetItem = Artifact & { label?: string; thumbnail?: string | null };
+
+export async function listAssets(): Promise<{ assets: AssetItem[] }> {
+  if (USE_MOCK) {
+    await delay(300);
+    return {
+      assets: [
+        { ...mockArtifact({ id: 'asset-img-1', session_id: 'sess-001', type: 'image', step: 'image',
+            mime: 'image/jpeg', file_path: 'sessions/sess-001/building.jpg', source: 'uploaded',
+            created_at: '2026-06-17T14:32:00Z' }),
+          label: 'image', thumbnail: 'sessions/sess-001/building.jpg' },
+        { ...mockArtifact({ id: 'asset-mesh-1', session_id: 'sess-001', type: 'mesh', step: 'mesh',
+            mime: 'model/gltf-binary', file_path: 'sessions/sess-001/model.glb', source: 'generated',
+            created_at: '2026-06-17T14:35:00Z' }),
+          label: 'haussmann.glb', thumbnail: 'sessions/sess-001/building.jpg' },
+        { ...mockArtifact({ id: 'asset-mesh-2', session_id: 'sess-003', type: 'mesh', step: 'mesh',
+            mime: 'model/gltf-binary', file_path: 'sessions/sess-003/model.glb', source: 'uploaded',
+            created_at: '2026-06-16T09:11:00Z' }),
+          label: 'villa.obj', thumbnail: null },
+      ],
+    };
+  }
+  const res = await axios.get(`${BASE_URL}/api/assets`);
+  return res.data;
+}
+
+export async function attachAsset(
+  sessionId: string,
+  artifactId: string
+): Promise<{ artifact: Artifact }> {
+  if (USE_MOCK) {
+    await delay(400);
+    return {
+      artifact: mockArtifact({
+        session_id: sessionId,
+        type: 'image',
+        step: 'image',
+        mime: 'image/jpeg',
+        file_path: 'sessions/' + sessionId + '/attached.jpg',
+        source: 'uploaded',
+      }),
+    };
+  }
+  const res = await axios.post(`${BASE_URL}/api/assets/attach`, {
+    session_id: sessionId,
+    artifact_id: artifactId,
+  });
+  return res.data;
+}
+
 export async function renderCAD(
   sessionId: string,
   planArtifactId: string,

@@ -1,4 +1,7 @@
 import { Wrench, User, Bot } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import remarkBreaks from 'remark-breaks';
 import type { Message, Artifact, ArtifactAction } from '../types';
 import ArtifactCard from './ArtifactCard';
 
@@ -55,6 +58,143 @@ function StreamingCursor() {
     />
   );
 }
+
+/** Markdown renderer for assistant messages — tight inline styles to match the bubble design. */
+const mdComponents: React.ComponentProps<typeof ReactMarkdown>['components'] = {
+  p: ({ children }) => (
+    <p style={{ margin: '0 0 6px 0', lineHeight: 1.7 }}>{children}</p>
+  ),
+  ul: ({ children }) => (
+    <ul style={{ paddingLeft: 18, margin: '4px 0 6px 0', lineHeight: 1.7 }}>{children}</ul>
+  ),
+  ol: ({ children }) => (
+    <ol style={{ paddingLeft: 18, margin: '4px 0 6px 0', lineHeight: 1.7 }}>{children}</ol>
+  ),
+  li: ({ children }) => (
+    <li style={{ margin: '2px 0' }}>{children}</li>
+  ),
+  strong: ({ children }) => (
+    <strong style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{children}</strong>
+  ),
+  em: ({ children }) => (
+    <em style={{ fontStyle: 'italic', color: 'var(--text-secondary)' }}>{children}</em>
+  ),
+  code: ({ children, className }) => {
+    const isBlock = className?.startsWith('language-');
+    if (isBlock) {
+      return (
+        <code
+          style={{
+            display: 'block',
+            background: 'var(--bg-base)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 4,
+            padding: '8px 10px',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 11,
+            color: 'var(--text-code)',
+            overflowX: 'auto',
+            margin: '6px 0',
+            whiteSpace: 'pre',
+          }}
+        >
+          {children}
+        </code>
+      );
+    }
+    return (
+      <code
+        style={{
+          background: 'var(--bg-base)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: 3,
+          padding: '1px 4px',
+          fontFamily: 'var(--font-mono)',
+          fontSize: 11,
+          color: 'var(--text-code)',
+        }}
+      >
+        {children}
+      </code>
+    );
+  },
+  pre: ({ children }) => (
+    <pre style={{ margin: '6px 0', background: 'none', border: 'none', padding: 0 }}>{children}</pre>
+  ),
+  table: ({ children }) => (
+    <table
+      style={{
+        borderCollapse: 'collapse',
+        width: '100%',
+        fontSize: 11,
+        margin: '6px 0',
+        fontFamily: 'var(--font-mono)',
+      }}
+    >
+      {children}
+    </table>
+  ),
+  th: ({ children }) => (
+    <th
+      style={{
+        border: '1px solid var(--border-mid)',
+        padding: '4px 8px',
+        textAlign: 'left',
+        background: 'var(--bg-elevated)',
+        color: 'var(--text-secondary)',
+        fontWeight: 500,
+      }}
+    >
+      {children}
+    </th>
+  ),
+  td: ({ children }) => (
+    <td
+      style={{
+        border: '1px solid var(--border-subtle)',
+        padding: '4px 8px',
+        color: 'var(--text-primary)',
+      }}
+    >
+      {children}
+    </td>
+  ),
+  a: ({ children, href }) => (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      style={{ color: 'var(--amber)', textDecoration: 'underline', textDecorationStyle: 'dotted' }}
+    >
+      {children}
+    </a>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote
+      style={{
+        borderLeft: '2px solid var(--border-accent)',
+        paddingLeft: 10,
+        margin: '4px 0',
+        color: 'var(--text-secondary)',
+        fontStyle: 'italic',
+      }}
+    >
+      {children}
+    </blockquote>
+  ),
+  h1: ({ children }) => (
+    <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 600, margin: '8px 0 4px', color: 'var(--text-primary)' }}>{children}</h1>
+  ),
+  h2: ({ children }) => (
+    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 600, margin: '6px 0 3px', color: 'var(--text-primary)' }}>{children}</h2>
+  ),
+  h3: ({ children }) => (
+    <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 13, fontWeight: 600, margin: '4px 0 2px', color: 'var(--text-secondary)' }}>{children}</h3>
+  ),
+  hr: () => (
+    <hr style={{ border: 'none', borderTop: '1px solid var(--border-subtle)', margin: '8px 0' }} />
+  ),
+};
 
 export default function MessageBubble({ message, streaming, onArtifactAction, onFloorEditor }: Props) {
   const isUser      = message.role === 'user';
@@ -143,8 +283,22 @@ export default function MessageBubble({ message, streaming, onArtifactAction, on
               letterSpacing: isAssistant ? '0.01em' : 0,
             }}
           >
-            {message.content}
-            {streaming && isAssistant && <StreamingCursor />}
+            {isAssistant ? (
+              <>
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm, remarkBreaks]}
+                  components={mdComponents}
+                >
+                  {message.content}
+                </ReactMarkdown>
+                {streaming && <StreamingCursor />}
+              </>
+            ) : (
+              <>
+                {message.content}
+                {streaming && isAssistant && <StreamingCursor />}
+              </>
+            )}
           </div>
         )}
 

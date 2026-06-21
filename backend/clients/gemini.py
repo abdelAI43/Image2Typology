@@ -95,6 +95,27 @@ def _load_fallback(path: Path) -> bytes:
     return path.read_bytes()
 
 
+def build_building_image_prompt(description: str) -> str:
+    """Wrap a short building description into a prompt tuned for image→3D.
+
+    Goal (per thesis use): one isolated building on a clean white background, even
+    lighting, slight angle for depth, clear geometry — so the downstream Hunyuan
+    image→3D step reconstructs a single clean object as accurately as possible.
+    The user / DeepSeek supplies only the building *description*; this framing is
+    always applied so generated images stay consistent.
+    """
+    desc = (description or "residential building").strip().rstrip(".")
+    return (
+        f"architectural photography of a single {desc}, "
+        "the entire building centered and isolated, standing out against a pure seamless "
+        "white background, no other buildings, no neighbouring structures, no street, no "
+        "people, no cars, no trees, realistic materials and colours, soft even studio "
+        "lighting, slight three-quarter front view showing depth, clean minimalist geometry, "
+        "clear glazed windows, the full building visible from roof to ground, sharp focus, "
+        "high resolution, photorealistic"
+    )
+
+
 # ── Public API ────────────────────────────────────────────────────────────────
 
 def generate_building_image(
@@ -129,14 +150,15 @@ def generate_building_image(
         from google.genai import types               # type: ignore[import]
 
         client = _get_client()
+        full_prompt = build_building_image_prompt(prompt)
         logger.info(
-            "generate_building_image: model=%s prompt=%.80s aspect_ratio=%s",
-            GEMINI_IMAGE_MODEL, prompt, aspect_ratio,
+            "generate_building_image: model=%s prompt=%.100s aspect_ratio=%s",
+            GEMINI_IMAGE_MODEL, full_prompt, aspect_ratio,
         )
 
         response = client.models.generate_content(
             model=GEMINI_IMAGE_MODEL,
-            contents=prompt,
+            contents=full_prompt,
             config=types.GenerateContentConfig(
                 response_modalities=["IMAGE"],
                 image_config=types.ImageConfig(aspect_ratio=aspect_ratio),
@@ -153,12 +175,13 @@ def generate_building_image(
 
 
 def render_cad(
-    plan2d_png_bytes: bytes,
+    outline_png_bytes: bytes,
     node_png_bytes: Optional[bytes],
     typology: str,
     style: str,
     entry_dict: dict,
     *,
+    style_description: Optional[str] = None,
     timeout_s: float = 90.0,
 ) -> bytes:
     """Render a CAD floor-plan image from solver output + typology graph data.
@@ -194,16 +217,16 @@ def render_cad(
         client = _get_client()
 
         # Build prompt from entry_dict — NO per-typology rules in Python
-        text_prompt = _build_cad_prompt(typology, style, entry_dict)
+        text_prompt = _build_cad_prompt(typology, style, entry_dict, style_description)
         logger.info(
             "render_cad: model=%s typology=%s style=%s prompt=%.120s",
             GEMINI_IMAGE_MODEL, typology, style, text_prompt,
         )
 
-        # Compose parts: plan image + optional graph image + text instruction
+        # Compose parts: footprint OUTLINE to fill + optional graph image + text instruction
         parts = []
         parts.append(
-            types.Part.from_bytes(data=plan2d_png_bytes, mime_type="image/png")
+            types.Part.from_bytes(data=outline_png_bytes, mime_type="image/png")
         )
         if node_png_bytes:
             parts.append(
@@ -335,17 +358,16 @@ def _extract_image_bytes(response) -> bytes:
     )
 
 
-def _build_cad_prompt(typology: str, style: str, entry_dict: dict) -> str:
-    """Build a CAD rendering prompt from the typology graph entry dict.
+def _build_cad_prompt(typology: str, style: str, entry_dict: dict,
+                      style_description: Optional[str] = None) -> str:
+    """Build a CAD prompt that asks the model to FIT a topology into a footprint.
 
-    All typology knowledge comes from entry_dict — no Python rules.
-    Reads: nodes[].display_label, topology_summary, source.theorist,
-           source.work, source.year.
-
-    The prompt is designed to guide Gemini toward a clean, labelled
-    architectural floor-plan drawing.
+    Strategy (per thesis design): the topology graph is the source of truth for the
+    *program + adjacencies*; the footprint OUTLINE (first image) is the exact canvas.
+    The model resolves room sizes, circulation and dead space — the part the rule-based
+    solver does poorly on irregular shapes. All typology knowledge comes from
+    entry_dict — no per-typology Python rules.
     """
-    # Collect room display labels from nodes
     nodes = entry_dict.get("nodes", [])
     room_labels = [
         n.get("display_label") or n.get("id", "room")
@@ -354,47 +376,36 @@ def _build_cad_prompt(typology: str, style: str, entry_dict: dict) -> str:
     ]
     rooms_str = ", ".join(room_labels) if room_labels else "rooms"
 
-    # Topology summary
-    topo_summary = entry_dict.get("topology_summary", "")
-    if not topo_summary:
-        sig = entry_dict.get("topology_signature", {})
-        topo_summary = sig.get("topology_class", "")
+    # Required adjacencies (skip explicitly forbidden ones)
+    adj = []
+    for e in entry_dict.get("edges", []):
+        s, t, at = e.get("source"), e.get("target"), (e.get("adjacency_type") or "adjacent")
+        if s and t and "forbidden" not in at:
+            adj.append(f"{s}–{t}")
+    adj_str = "; ".join(adj[:18]) if adj else "as implied by the typology"
 
-    # Source citation
+    topo_summary = entry_dict.get("topology_summary", "") or \
+        entry_dict.get("topology_signature", {}).get("topology_class", "")
+
     source = entry_dict.get("source", {})
-    theorist   = source.get("theorist", "")
-    work_title = source.get("work", "")
-    year       = source.get("year", "")
-    citation   = (
-        f"Based on {theorist}, '{work_title}' ({year})."
-        if theorist else ""
-    )
+    citation = (f"Reference: {source.get('theorist','')}, '{source.get('work','')}' "
+                f"({source.get('year','')})." if source.get("theorist") else "")
 
-    # Style vocabulary
-    style_map = {
-        "architectural": (
-            "Clean architectural floor-plan drawing with labelled rooms, "
-            "thick outer walls, thin inner partitions, door swings shown, "
-            "hatched solid elements."
-        ),
-        "technical":     (
-            "Technical orthographic floor plan with precise linework, "
-            "dimensioning, room labels, and architectural symbols."
-        ),
-        "isometric":     (
-            "Isometric axonometric view of the floor plan with cut walls "
-            "showing room layout and labels."
-        ),
-    }
-    style_desc = style_map.get(style, style_map["architectural"])
+    style_line = (f"Render it in the architectural character of: {style_description}."
+                  if style_description else "")
 
-    prompt = (
-        f"Render a {style} floor plan drawing for a {typology} apartment.\n"
-        f"Typology organisation: {topo_summary}.\n"
-        f"The plan contains these rooms: {rooms_str}.\n"
-        f"{citation}\n"
-        f"{style_desc}\n"
-        f"Use the provided 2D plan image as the spatial reference. "
-        f"Output a clean, well-labelled architectural drawing on a white background."
-    )
-    return prompt.strip()
+    return (
+        "You are an expert architect. The FIRST image is the exact building footprint outline. "
+        "Draw a clean, accurate top-down 2D architectural floor plan that FITS the following room "
+        "program and adjacency topology INSIDE that outline, using the ENTIRE footprint with NO "
+        "leftover dead space. Resolve room sizes, proportions, circulation and wall thicknesses "
+        "like a real architect.\n"
+        f"Typology: {typology}. Spatial organisation: {topo_summary}.\n"
+        f"Rooms to place: {rooms_str}.\n"
+        f"Required adjacencies (rooms that must connect or sit next to each other): {adj_str}.\n"
+        "The SECOND image (if provided) is the abstract adjacency graph, for reference only.\n"
+        f"{style_line}\n"
+        "Draw thick exterior walls, thin interior partitions, door openings with swing arcs, and "
+        "label every room. Black-and-white orthographic architectural line drawing on a white "
+        f"background. {citation}"
+    ).strip()
