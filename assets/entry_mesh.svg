@@ -1,0 +1,71 @@
+<svg viewBox="0 0 600 700" xmlns="http://www.w3.org/2000/svg" role="img" font-family="'DM Mono','Cascadia Code',monospace">
+  <title>Entry point C, start from a mesh</title>
+  <desc>From a 3D mesh the Floor Editor produces a footprint; since there is no photo the user chooses a typology (or attaches an image to classify), then the shared backbone runs.</desc>
+  <defs>
+    <pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(99,130,180,0.06)" stroke-width="1"/>
+    </pattern>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#4a556a"/>
+    </marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#ffaf3c"/>
+    </marker>
+  </defs>
+  <rect width="600" height="700" fill="#0d1117"/>
+  <rect width="600" height="700" fill="url(#g)"/>
+
+  <!-- header -->
+  <text x="40" y="42" font-family="'Syne',sans-serif" font-size="13" font-weight="700" fill="#ffaf3c" letter-spacing="2">ENTRY C</text>
+  <text x="40" y="72" font-family="'Syne',sans-serif" font-size="24" font-weight="800" fill="#e8ecf4">START FROM A MESH</text>
+  <text x="42" y="92" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-size="15" fill="#8a95a8">a 3D mesh: uploaded, generated earlier, or from the library</text>
+
+  <!-- main flow arrows -->
+  <line x1="240" y1="160" x2="240" y2="194" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="240" y1="252" x2="240" y2="286" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="240" y1="344" x2="240" y2="378" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="240" y1="436" x2="240" y2="470" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="240" y1="528" x2="240" y2="562" stroke="#ffaf3c" stroke-width="1.5" marker-end="url(#arA)"/>
+
+  <!-- branch: attach image -->
+  <path d="M390 406 H418" fill="none" stroke="#4a556a" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+  <path d="M500 492 V566" fill="none" stroke="#4a556a" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+
+  <!-- n1 entry -->
+  <rect x="90" y="104" width="300" height="56" rx="8" fill="rgba(255,175,60,0.15)" stroke="#ffaf3c"/>
+  <text x="240" y="128" text-anchor="middle" font-size="13.5" fill="#ffaf3c">USER · 3D mesh</text>
+  <text x="240" y="146" text-anchor="middle" font-size="10.5" fill="#ffaf3c">upload · generated · library</text>
+
+  <!-- n2 floor editor (mandatory) -->
+  <rect x="90" y="196" width="300" height="56" rx="8" fill="#1b2332" stroke="rgba(255,175,60,0.40)"/>
+  <text x="240" y="220" text-anchor="middle" font-size="13" fill="#e8ecf4">Floor Editor · required</text>
+  <text x="240" y="238" text-anchor="middle" font-size="10.5" fill="#8a95a8">height · floors · pick outline</text>
+
+  <!-- footprint -->
+  <rect x="90" y="288" width="300" height="56" rx="8" fill="#14202e" stroke="rgba(255,175,60,0.40)"/>
+  <text x="240" y="312" text-anchor="middle" font-size="13" fill="#e8ecf4">footprint</text>
+  <text x="240" y="330" text-anchor="middle" font-size="10.5" fill="#8a95a8">Shapely polygon · area · shape</text>
+
+  <!-- decision: no photo -->
+  <rect x="90" y="378" width="300" height="56" rx="8" fill="#141921" stroke="#ffaf3c" stroke-dasharray="5 4"/>
+  <text x="240" y="402" text-anchor="middle" font-size="12.5" fill="#ffaf3c">no photo → choose typology</text>
+  <text x="240" y="420" text-anchor="middle" font-size="10.5" fill="#8a95a8">mesh-first rule</text>
+
+  <!-- branch box: attach image -->
+  <rect x="420" y="400" width="160" height="92" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)" stroke-dasharray="5 4"/>
+  <text x="500" y="426" text-anchor="middle" font-size="12" fill="#8a95a8">or attach image</text>
+  <text x="500" y="446" text-anchor="middle" font-size="11" fill="#e8ecf4">classify_typology</text>
+  <text x="500" y="464" text-anchor="middle" font-size="10.5" fill="#8a95a8">CLIP</text>
+  <text x="500" y="482" text-anchor="middle" font-size="10" fill="#ffaf3c">→ typology</text>
+
+  <!-- n5 set_typology -->
+  <rect x="90" y="470" width="300" height="56" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="240" y="494" text-anchor="middle" font-size="13" fill="#e8ecf4">set_typology</text>
+  <text x="240" y="512" text-anchor="middle" font-size="10.5" fill="#8a95a8">user picks typology</text>
+
+  <!-- backbone -->
+  <rect x="40" y="566" width="520" height="92" rx="10" fill="#14202e" stroke="rgba(255,175,60,0.40)"/>
+  <text x="300" y="592" text-anchor="middle" font-family="'Syne',sans-serif" font-size="12" font-weight="700" fill="#ffaf3c" letter-spacing="2">SHARED BACKBONE</text>
+  <text x="300" y="618" text-anchor="middle" font-size="12" fill="#e8ecf4">retrieve_graph → solve_layout → render_cad</text>
+  <text x="300" y="638" text-anchor="middle" font-size="12" fill="#e8ecf4">+ build_3d_from_solver → export</text>
+</svg>

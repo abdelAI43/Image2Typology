@@ -23,8 +23,17 @@ async def list_assets():
     for a in store.list_assets(("image", "mesh")):
         d = store.artifact_to_dict(a)
         if a.type == "mesh":
-            fn = (a.payload_json or {}).get("filename")
-            d["label"] = fn or (f"mesh · {a.file_hash[:8]}" if a.file_hash else "mesh")
+            fn = (a.payload_json or {}).get("filename") or ""
+            stem = fn.rsplit(".", 1)[0] if fn else ""
+            # A machine-generated name (long hex stem, e.g. "c3ced30…obj") is noise —
+            # fall back to a short content hash so tiles stay distinguishable but clean.
+            hashy = len(stem) >= 16 and all(c in "0123456789abcdefABCDEF" for c in stem)
+            if fn and not hashy:
+                d["label"] = fn
+            elif a.file_hash:
+                d["label"] = f"mesh · {a.file_hash[:8]}"
+            else:
+                d["label"] = "mesh"
             # Thumbnail = the source building image this mesh was generated from, if any.
             thumb = None
             if a.parent_id:

@@ -1,0 +1,84 @@
+<svg viewBox="0 0 600 824" xmlns="http://www.w3.org/2000/svg" role="img" font-family="'DM Mono','Cascadia Code',monospace">
+  <title>Entry point A, start from text</title>
+  <desc>From a text description the pipeline generates a building image, classifies the typology, optionally generates a mesh (cost-gated) or takes footprint dimensions, then runs the shared backbone.</desc>
+  <defs>
+    <pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(99,130,180,0.06)" stroke-width="1"/>
+    </pattern>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#4a556a"/>
+    </marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#ffaf3c"/>
+    </marker>
+  </defs>
+  <rect width="600" height="824" fill="#0d1117"/>
+  <rect width="600" height="824" fill="url(#g)"/>
+
+  <!-- header -->
+  <text x="40" y="42" font-family="'Syne',sans-serif" font-size="13" font-weight="700" fill="#ffaf3c" letter-spacing="2">ENTRY A</text>
+  <text x="40" y="72" font-family="'Syne',sans-serif" font-size="24" font-weight="800" fill="#e8ecf4">START FROM TEXT</text>
+  <text x="42" y="92" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-size="15" fill="#8a95a8">“Generate a Haussmannian apartment building.”</text>
+
+  <!-- main flow arrows -->
+  <line x1="240" y1="160" x2="240" y2="186" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="240" y1="244" x2="240" y2="270" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="240" y1="328" x2="240" y2="354" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="240" y1="418" x2="240" y2="446" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="250" y="436" font-size="10" fill="#8a95a8">confirm</text>
+  <line x1="240" y1="504" x2="240" y2="530" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="240" y1="588" x2="240" y2="614" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="240" y1="672" x2="240" y2="698" stroke="#ffaf3c" stroke-width="1.5" marker-end="url(#arA)"/>
+
+  <!-- branch: dims shortcut (panel aligned level with the cost gate) -->
+  <path d="M390 384 H418" fill="none" stroke="#4a556a" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+  <path d="M500 446 V650 H392" fill="none" stroke="#4a556a" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+
+  <!-- n1 entry -->
+  <rect x="90" y="104" width="300" height="56" rx="8" fill="rgba(255,175,60,0.15)" stroke="#ffaf3c"/>
+  <text x="240" y="128" text-anchor="middle" font-size="13.5" fill="#ffaf3c">USER · building description</text>
+  <text x="240" y="146" text-anchor="middle" font-size="10.5" fill="#ffaf3c">text prompt</text>
+
+  <!-- n2 -->
+  <rect x="90" y="188" width="300" height="56" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="240" y="212" text-anchor="middle" font-size="13" fill="#e8ecf4">generate_building_image</text>
+  <text x="240" y="230" text-anchor="middle" font-size="10.5" fill="#8a95a8">Gemini · isolated building</text>
+
+  <!-- n3 -->
+  <rect x="90" y="272" width="300" height="56" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="240" y="296" text-anchor="middle" font-size="13" fill="#e8ecf4">classify_typology</text>
+  <text x="240" y="314" text-anchor="middle" font-size="10.5" fill="#8a95a8">CLIP · suggested, overridable</text>
+
+  <!-- n4 gate -->
+  <rect x="90" y="356" width="300" height="56" rx="8" fill="#141921" stroke="#ffaf3c" stroke-dasharray="5 4"/>
+  <text x="240" y="380" text-anchor="middle" font-size="12.5" fill="#ffaf3c">COST GATE · generate mesh?</text>
+  <text x="240" y="398" text-anchor="middle" font-size="10.5" fill="#8a95a8">Tencent Hunyuan · paid</text>
+
+  <!-- branch box (top aligned with the gate) -->
+  <rect x="420" y="356" width="160" height="90" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)" stroke-dasharray="5 4"/>
+  <text x="500" y="382" text-anchor="middle" font-size="12" fill="#8a95a8">dims shortcut</text>
+  <text x="500" y="402" text-anchor="middle" font-size="11" fill="#e8ecf4">e.g. 12 × 10 m</text>
+  <text x="500" y="420" text-anchor="middle" font-size="10.5" fill="#8a95a8">extract_footprint</text>
+  <text x="500" y="436" text-anchor="middle" font-size="10" fill="#ffaf3c">skips Hunyuan</text>
+
+  <!-- n5 -->
+  <rect x="90" y="448" width="300" height="56" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="240" y="472" text-anchor="middle" font-size="13" fill="#e8ecf4">generate_mesh</text>
+  <text x="240" y="490" text-anchor="middle" font-size="10.5" fill="#8a95a8">Hunyuan · GLB</text>
+
+  <!-- n6 -->
+  <rect x="90" y="532" width="300" height="56" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="240" y="556" text-anchor="middle" font-size="13" fill="#e8ecf4">Floor Editor</text>
+  <text x="240" y="574" text-anchor="middle" font-size="10.5" fill="#8a95a8">height · floors · pick outline</text>
+
+  <!-- footprint -->
+  <rect x="90" y="616" width="300" height="56" rx="8" fill="#14202e" stroke="rgba(255,175,60,0.40)"/>
+  <text x="240" y="640" text-anchor="middle" font-size="13" fill="#e8ecf4">footprint</text>
+  <text x="240" y="658" text-anchor="middle" font-size="10.5" fill="#8a95a8">Shapely polygon · area · shape</text>
+
+  <!-- backbone -->
+  <rect x="40" y="700" width="520" height="92" rx="10" fill="#14202e" stroke="rgba(255,175,60,0.40)"/>
+  <text x="300" y="726" text-anchor="middle" font-family="'Syne',sans-serif" font-size="12" font-weight="700" fill="#ffaf3c" letter-spacing="2">SHARED BACKBONE</text>
+  <text x="300" y="752" text-anchor="middle" font-size="12" fill="#e8ecf4">retrieve_graph → solve_layout → render_cad</text>
+  <text x="300" y="772" text-anchor="middle" font-size="12" fill="#e8ecf4">+ build_3d_from_solver → export</text>
+</svg>

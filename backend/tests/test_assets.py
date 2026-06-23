@@ -35,6 +35,30 @@ def test_library_dedupes_by_content_hash(client):
     assert len(matching) == 1
 
 
+def test_identical_meshes_collapse_but_distinct_ones_each_show(client):
+    """Byte-identical meshes (re-uploads / library re-attaches across sessions) collapse
+    to ONE tile, so the library never fills with duplicates — but a genuinely different
+    mesh (distinct bytes → distinct hash) always gets its own tile."""
+    s1 = client.post("/api/chat/sessions", json={"title": "MA"}).json()["id"]
+    s2 = client.post("/api/chat/sessions", json={"title": "MB"}).json()["id"]
+    same = b"glTF identical-mesh-bytes-across-two-sessions"
+    diff = b"glTF a genuinely different generated mesh"
+    store.create_artifact(session_id=s1, type="mesh", source="uploaded", step="mesh",
+                          blob_bytes=same, ext="glb", mime="model/gltf-binary")
+    store.create_artifact(session_id=s2, type="mesh", source="uploaded", step="mesh",
+                          blob_bytes=same, ext="glb", mime="model/gltf-binary")
+    gen = store.create_artifact(session_id=s2, type="mesh", source="generated", step="mesh",
+                                blob_bytes=diff, ext="glb", mime="model/gltf-binary")
+
+    assets = client.get("/api/assets").json()["assets"]
+    import hashlib
+    same_h = hashlib.sha256(same).hexdigest()
+    diff_h = hashlib.sha256(diff).hexdigest()
+    assert len([a for a in assets if a.get("file_hash") == same_h]) == 1   # duplicates collapse
+    assert gen.file_hash == diff_h
+    assert len([a for a in assets if a.get("file_hash") == diff_h]) == 1   # distinct mesh shows
+
+
 def test_attach_reuses_existing_same_content(client):
     """Re-attaching the same asset into a session does not create a duplicate."""
     src_sess = client.post("/api/chat/sessions", json={"title": "src"}).json()["id"]

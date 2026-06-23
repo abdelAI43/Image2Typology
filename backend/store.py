@@ -245,8 +245,11 @@ def list_assets(types: tuple[str, ...] = ("image", "mesh")) -> list[Artifact]:
     sessions, newest first.
 
     Powers the cross-session asset library: every image/mesh ever used can be re-attached
-    into a new chat, but each distinct file is shown only ONCE even when the same content
-    was generated / uploaded / attached into several sessions.
+    into a new chat, but each DISTINCT file is shown only ONCE — even when the same content
+    was generated / uploaded / attached into several sessions. Each genuinely-different
+    mesh (a distinct generation has distinct bytes → a distinct hash) still gets its own
+    tile; only byte-identical copies (re-uploads, library re-attaches, the shared fallback)
+    collapse, which is what keeps the library from filling with duplicates.
     """
     with DBSession(_get_engine()) as db:
         rows = db.exec(

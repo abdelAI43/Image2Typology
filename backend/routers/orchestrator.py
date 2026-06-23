@@ -461,9 +461,9 @@ _SYSTEM_PROMPT = (
     "You are the orchestrator for an architectural pipeline that turns a building "
     "image or prompt into a topology-faithful, theory-grounded floor plan and 3D model.\n"
     "Canonical order: (optional) generate_building_image / generate_mesh → classify_typology "
-    "→ extract_footprint → retrieve_graph → solve_layout → render_cad (and/or render_plan_2d / "
-    "build_3d_from_solver). The solver is the source of truth for the room arrangement; "
-    "render_cad only makes it photorealistic.\n"
+    "→ extract_footprint → retrieve_graph → solve_layout → render_plan_2d → render_cad → "
+    "build_3d_from_solver. solve_layout is the source of truth for the room arrangement; "
+    "render_plan_2d draws the labeled 2D plan from it, and render_cad only makes it photorealistic.\n"
     "If the session has a 3D mesh but no footprint yet, do NOT call extract_footprint — "
     "instead tell the user to open the Floor Editor (a button on the mesh artifact) to set "
     "the building height and floor levels and choose the floor outline; that produces the "
@@ -571,6 +571,14 @@ def _deterministic_next(sid: str, user_message: str) -> tuple[Optional[str], dic
         return ("retrieve_graph", {})
     if p_art is None or p_art.created_at < g_art.created_at:
         return ("solve_layout", {})
+    # Labeled 2D plan (matplotlib, with room names + areas) — show it right after solving
+    # so the user sees the solved layout in 2D, not only the later CAD/3D renders.
+    plan_png = None
+    for _a in store.list_artifacts(sid):
+        if _a.type == "image" and _a.step == "render":   # render_plan_2d output
+            plan_png = _a                                  # list is created_at ASC → newest wins
+    if plan_png is None or plan_png.created_at < p_art.created_at:
+        return ("render_plan_2d", {})
     if cad_art is None or cad_art.created_at < p_art.created_at:
         return ("render_cad", {"style": "architectural"})
     if m_art is None or m_art.created_at < p_art.created_at:

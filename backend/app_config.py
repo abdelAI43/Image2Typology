@@ -1,7 +1,17 @@
 """APP backend configuration.
 
-Loads .env from the repo root (one level above APP/).
-All paths and feature flags live here so nothing else imports os.environ directly.
+Loads ``.env`` and exposes all paths + feature flags so nothing else imports
+``os.environ`` directly.
+
+The ``.env`` is searched in clone-friendly order so the app works whether you run it
+inside the full thesis tree OR clone just ``APP/`` on its own:
+
+  1. ``APP/.env``          ← recommended for a standalone clone of this repo
+  2. ``APP/backend/.env``
+  3. ``<project>/.env``    ← original dev location (one level above APP/)
+
+Copy ``APP/.env.example`` → ``APP/.env`` and fill in your keys. Any var already set
+in the real environment wins (``override=False``).
 """
 
 from __future__ import annotations
@@ -15,11 +25,19 @@ from pathlib import Path
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 # ── .env loading (best-effort: python-dotenv optional) ───────────────────────
-_REPO_ROOT = Path(__file__).resolve().parents[2]   # .../code
-_ENV_FILE  = _REPO_ROOT / ".env"
+_APP_DIR   = Path(__file__).resolve().parent       # .../APP/backend
+_REPO_ROOT = _APP_DIR.parents[1]                    # .../code  (legacy dev location)
+_ENV_CANDIDATES = (
+    _APP_DIR.parent / ".env",                       # APP/.env       (clone-friendly)
+    _APP_DIR / ".env",                              # APP/backend/.env
+    _REPO_ROOT / ".env",                            # <project>/.env (original)
+)
 try:
     from dotenv import load_dotenv
-    load_dotenv(_ENV_FILE, override=False)
+    for _env in _ENV_CANDIDATES:
+        if _env.exists():
+            load_dotenv(_env, override=False)
+            break
 except ImportError:
     # python-dotenv not installed — caller must set env vars manually
     pass
@@ -31,7 +49,6 @@ TENCENT_SECRET_ID  = os.getenv("TENCENT_SECRET_ID", "")
 TENCENT_SECRET_KEY = os.getenv("TENCENT_SECRET_KEY", "")
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
-_APP_DIR  = Path(__file__).resolve().parent          # .../APP/backend
 DATA_DIR  = _APP_DIR / "data"                        # runtime sqlite + blobs
 DB_PATH   = DATA_DIR / "app.db"
 

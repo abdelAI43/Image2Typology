@@ -56,6 +56,10 @@ def test_mesh_first_flow_reaches_cad_and_3d(client):
     types = {a.type for a in store.list_artifacts(sid)}
     assert {"typology", "graph", "plan2d", "cad_image", "model3d"} <= types
 
+    # The labeled 2D plan (render_plan_2d) is rendered in the flow — not only the CAD/3D.
+    render_imgs = [a for a in store.list_artifacts(sid) if a.type == "image" and a.step == "render"]
+    assert render_imgs and render_imgs[-1].file_path
+
     # The state block now reports the goal reached (no further step).
     _block, nxt = orch._pipeline_state(sid)
     assert nxt is None

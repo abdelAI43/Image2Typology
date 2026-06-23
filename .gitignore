@@ -11,3 +11,4 @@ dist/
 *.pyo
 .pytest_cache/
 *.egg-info/
+docs/

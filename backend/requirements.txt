@@ -1,8 +1,36 @@
+# ── Core web app ─────────────────────────────────────────────────────────────
 fastapi>=0.110,<0.120
 uvicorn[standard]>=0.30,<0.35
-httpx>=0.27,<0.30
 python-multipart>=0.0.9
 sqlmodel>=0.0.38
+python-dotenv>=1.0
+httpx>=0.27,<0.30
+requests>=2.31                          # DeepSeek client (OpenAI-compatible REST)
+
+# ── External services ────────────────────────────────────────────────────────
+google-genai>=1.0                       # Gemini — building image + CAD render
+tencentcloud-sdk-python-intl-en>=3.0    # Hunyuan 3D — image → mesh (region ap-singapore)
+
+# ── Geometry / pipeline ──────────────────────────────────────────────────────
+trimesh>=4.0
+shapely>=2.0
+numpy>=1.24
+scipy>=1.10
+networkx>=3.0
+matplotlib>=3.7
+Pillow>=10.0
+opencv-python>=4.9                      # classical-CV plan → 3D
+jsonschema>=4.0
+
+# ── Topology + Graph-RAG ─────────────────────────────────────────────────────
+topologicpy>=0.7
+kuzu>=0.4
+
+# ── 3D export ────────────────────────────────────────────────────────────────
 rhino3dm>=8.0
-google-genai>=1.0
-opencv-python>=4.9
+
+# ── Typology classifier (CLIP) — heavy; only needed to classify an uploaded ───
+# ── photo into a typology. The mesh / dimensions paths and DEMO_MODE all work  ─
+# ── without it (it is imported lazily). Uncomment to enable image → typology:   ─
+# open-clip-torch>=2.20
+# torch>=2.0

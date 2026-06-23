@@ -1,0 +1,119 @@
+<svg viewBox="0 0 1040 740" xmlns="http://www.w3.org/2000/svg" role="img" font-family="'DM Mono','Cascadia Code',monospace">
+  <title>System architecture of the From Image to Typology prototype</title>
+  <desc>A React frontend talks over HTTP and SSE to a FastAPI backend, which imports the reused thesis pipeline read-only and calls the DeepSeek, Gemini and Hunyuan external services.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(99,130,180,0.06)" stroke-width="1"/>
+    </pattern>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#4a556a"/>
+    </marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#ffaf3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1040" height="740" fill="#0d1117"/>
+  <rect width="1040" height="740" fill="url(#grid)"/>
+
+  <!-- Title -->
+  <text x="40" y="48" font-family="'Syne',sans-serif" font-size="26" font-weight="800" fill="#e8ecf4" letter-spacing="1.5">SYSTEM ARCHITECTURE</text>
+  <text x="42" y="70" font-size="12" fill="#8a95a8">From Image to Typology · interactive prototype</text>
+  <rect x="42" y="80" width="120" height="3" fill="#ffaf3c"/>
+
+  <!-- BROWSER LAYER -->
+  <rect x="40" y="104" width="960" height="130" rx="12" fill="#141921" stroke="rgba(99,130,180,0.22)"/>
+  <text x="60" y="128" font-family="'Syne',sans-serif" font-size="12" font-weight="600" fill="#8a95a8" letter-spacing="1.5">BROWSER · React 19 · Vite · TypeScript</text>
+
+  <rect x="62" y="140" width="210" height="78" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="167" y="174" text-anchor="middle" font-size="14" fill="#e8ecf4">Sidebar</text>
+  <text x="167" y="194" text-anchor="middle" font-size="11" fill="#8a95a8">sessions · library</text>
+
+  <rect x="292" y="140" width="416" height="78" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="500" y="174" text-anchor="middle" font-size="14" fill="#e8ecf4">Chat column</text>
+  <text x="500" y="194" text-anchor="middle" font-size="11" fill="#8a95a8">messages · artifact cards · confirm / fork</text>
+
+  <rect x="728" y="140" width="250" height="78" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="853" y="174" text-anchor="middle" font-size="14" fill="#e8ecf4">Viewer panel</text>
+  <text x="853" y="194" text-anchor="middle" font-size="11" fill="#8a95a8">Mesh · CAD · 3D Layout</text>
+
+  <!-- connector browser -> backend -->
+  <line x1="520" y1="234" x2="520" y2="282" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="532" y="263" font-size="11" fill="#8a95a8">HTTP (axios) · SSE stream · /files</text>
+
+  <!-- BACKEND LAYER -->
+  <rect x="40" y="284" width="960" height="244" rx="12" fill="#141921" stroke="rgba(99,130,180,0.22)"/>
+  <text x="60" y="308" font-family="'Syne',sans-serif" font-size="12" font-weight="600" fill="#8a95a8" letter-spacing="1.5">FastAPI BACKEND · uvicorn</text>
+
+  <!-- routers row -->
+  <rect x="62" y="320" width="150" height="46" rx="6" fill="rgba(255,175,60,0.15)" stroke="#ffaf3c"/>
+  <text x="137" y="343" text-anchor="middle" font-size="12.5" fill="#ffaf3c">orchestrator</text>
+  <text x="137" y="358" text-anchor="middle" font-size="10" fill="#ffaf3c">SSE · planner</text>
+
+  <rect x="217" y="320" width="150" height="46" rx="6" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="292" y="343" text-anchor="middle" font-size="12.5" fill="#e8ecf4">tools</text>
+  <text x="292" y="358" text-anchor="middle" font-size="10" fill="#8a95a8">pipeline steps</text>
+
+  <rect x="372" y="320" width="150" height="46" rx="6" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="447" y="343" text-anchor="middle" font-size="12.5" fill="#e8ecf4">clients</text>
+  <text x="447" y="358" text-anchor="middle" font-size="10" fill="#8a95a8">Gemini · Hunyuan</text>
+
+  <rect x="527" y="320" width="150" height="46" rx="6" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="602" y="343" text-anchor="middle" font-size="12.5" fill="#e8ecf4">cv</text>
+  <text x="602" y="358" text-anchor="middle" font-size="10" fill="#8a95a8">plan → 3D</text>
+
+  <rect x="682" y="320" width="143" height="46" rx="6" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="753" y="343" text-anchor="middle" font-size="12.5" fill="#e8ecf4">fork</text>
+  <text x="753" y="358" text-anchor="middle" font-size="10" fill="#8a95a8">artifact tree</text>
+
+  <rect x="830" y="320" width="148" height="46" rx="6" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="904" y="343" text-anchor="middle" font-size="12.5" fill="#e8ecf4">assets</text>
+  <text x="904" y="358" text-anchor="middle" font-size="10" fill="#8a95a8">library</text>
+
+  <!-- second row -->
+  <rect x="62" y="392" width="206" height="76" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="165" y="425" text-anchor="middle" font-size="13" fill="#e8ecf4">store.py</text>
+  <text x="165" y="444" text-anchor="middle" font-size="10.5" fill="#8a95a8">SQLite · artifacts · forking</text>
+
+  <rect x="288" y="392" width="208" height="76" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="392" y="425" text-anchor="middle" font-size="13" fill="#e8ecf4">pipeline_bridge.py</text>
+  <text x="392" y="444" text-anchor="middle" font-size="10.5" fill="#8a95a8">single import surface</text>
+
+  <line x1="496" y1="430" x2="556" y2="430" stroke="#ffaf3c" stroke-width="1.5" marker-end="url(#arA)"/>
+
+  <rect x="558" y="392" width="216" height="76" rx="8" fill="#14202e" stroke="rgba(255,175,60,0.40)"/>
+  <text x="666" y="421" text-anchor="middle" font-size="12.5" fill="#e8ecf4">CLAUDE_V3 / V2 / CLAUDE</text>
+  <text x="666" y="440" text-anchor="middle" font-size="10.5" fill="#ffaf3c">thesis pipeline · read-only</text>
+
+  <rect x="794" y="392" width="184" height="76" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
+  <text x="886" y="425" text-anchor="middle" font-size="13" fill="#e8ecf4">data/</text>
+  <text x="886" y="444" text-anchor="middle" font-size="10.5" fill="#8a95a8">app.db · /files blobs</text>
+
+  <!-- connectors backend -> services -->
+  <line x1="200" y1="528" x2="200" y2="582" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="520" y1="528" x2="520" y2="582" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="840" y1="528" x2="840" y2="582" stroke="#4a556a" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- SERVICES LAYER -->
+  <rect x="62" y="584" width="276" height="92" rx="10" fill="#141921" stroke="rgba(99,130,180,0.22)"/>
+  <circle cx="84" cy="612" r="4" fill="#ffaf3c"/>
+  <text x="98" y="617" font-family="'Syne',sans-serif" font-size="15" font-weight="600" fill="#e8ecf4">DeepSeek</text>
+  <text x="84" y="640" font-size="10.5" fill="#8a95a8">deepseek-chat</text>
+  <text x="84" y="656" font-size="10.5" fill="#8a95a8">orchestration · function-calling</text>
+
+  <rect x="382" y="584" width="276" height="92" rx="10" fill="#141921" stroke="rgba(99,130,180,0.22)"/>
+  <circle cx="404" cy="612" r="4" fill="#ffaf3c"/>
+  <text x="418" y="617" font-family="'Syne',sans-serif" font-size="15" font-weight="600" fill="#e8ecf4">Gemini 3 Pro Image</text>
+  <text x="404" y="640" font-size="10.5" fill="#8a95a8">gemini-3-pro-image-preview</text>
+  <text x="404" y="656" font-size="10.5" fill="#8a95a8">building image · CAD render</text>
+
+  <rect x="702" y="584" width="276" height="92" rx="10" fill="#141921" stroke="rgba(99,130,180,0.22)"/>
+  <circle cx="724" cy="612" r="4" fill="#ffaf3c"/>
+  <text x="738" y="617" font-family="'Syne',sans-serif" font-size="15" font-weight="600" fill="#e8ecf4">Hunyuan 3D · CLIP</text>
+  <text x="724" y="640" font-size="10.5" fill="#8a95a8">image → mesh (Tencent)</text>
+  <text x="724" y="656" font-size="10.5" fill="#8a95a8">ViT-B-32 typology</text>
+
+  <!-- legend -->
+  <rect x="700" y="46" width="14" height="14" rx="3" fill="rgba(255,175,60,0.15)" stroke="#ffaf3c"/>
+  <text x="722" y="58" font-size="11" fill="#8a95a8">Amber = reused thesis pipeline + its orchestrator</text>
+</svg>

@@ -70,11 +70,15 @@ def test_chat_drives_pipeline_existenzminimum(client):
     art = _result_artifact(_drive(client, sid, "solve the layout"))
     assert art and art["type"] == "plan2d"
 
-    # 4. render CAD image (Nano Banana Pro — cached fallback under DEMO_MODE)
+    # 4. render the labeled 2D plan (matplotlib) — comes right after solving
+    art = _result_artifact(_drive(client, sid, "show the 2D plan"))
+    assert art and art["type"] == "image" and art["step"] == "render"
+
+    # 5. render CAD image (Nano Banana Pro — cached fallback under DEMO_MODE)
     art = _result_artifact(_drive(client, sid, "render the CAD plan"))
     assert art and art["type"] == "cad_image"
 
-    # 5. build 3D
+    # 6. build 3D
     art = _result_artifact(_drive(client, sid, "build the 3D model"))
     assert art and art["type"] == "model3d"
 

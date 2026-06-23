@@ -12,6 +12,7 @@ fallback) inside the Track C client functions, so these routes never hard-block.
 from __future__ import annotations
 
 import asyncio
+import logging
 from pathlib import Path
 from typing import Optional
 
@@ -22,7 +23,34 @@ import mesh_io
 import store
 from clients import gemini, hunyuan
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/api/clients", tags=["clients"])
+
+
+def _obj_to_glb_robust(path: str | Path) -> Optional[bytes]:
+    """OBJ → embedded-GLB bytes, tolerating Hunyuan's malformed top-level ``.obj``.
+
+    download_result sometimes writes the raw (ZIP) payload to ``<jobid>.obj`` *and*
+    extracts the genuine textured mesh into ``<jobid>/``. If the given file won't parse,
+    fall back to a sibling ``.obj`` that ships a companion ``.mtl`` (the real export) so a
+    generation is never silently lost just because the top-level file is broken.
+    """
+    p = Path(path)
+    try:
+        return mesh_io.to_glb_bytes(p)
+    except Exception as exc:  # malformed/unsupported — try the extracted job folder
+        logger.warning("OBJ→GLB failed for %s (%s) — searching job folder", p, exc)
+        for d in (p.parent, p.with_suffix("")):
+            if not d.is_dir():
+                continue
+            for cand in sorted(d.glob("*.obj")):
+                if list(cand.parent.glob("*.mtl")):
+                    try:
+                        return mesh_io.to_glb_bytes(cand)
+                    except Exception:
+                        continue
+        return None
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -140,8 +168,19 @@ async def generate_mesh(
         # that to GLB WITH the texture embedded. If a real GLB ever comes back (e.g. Rapid
         # mode, or the cached fallback), keep it raw to preserve embedded textures.
         if str(gp).lower().endswith(".glb"):
-            return res, Path(gp).read_bytes()
-        return res, mesh_io.to_glb_bytes(gp)
+            return res, Path(gp).read_bytes()   # already a GLB (Rapid / cached) — keep raw
+        glb = _obj_to_glb_robust(gp)            # tolerates a malformed top-level OBJ
+        if glb is None:
+            return res, None
+        # Save a ready-to-upload textured GLB inside the Hunyuan job folder, so the mesh
+        # can also be re-uploaded manually with its texture intact (a bare .obj upload
+        # loses it). Only for OBJ conversions — never for the .glb passthrough above.
+        try:
+            folder = Path(gp).parent
+            (folder / f"{folder.name}.glb").write_bytes(glb)
+        except Exception:
+            pass
+        return res, glb
 
     result, glb_bytes = await asyncio.to_thread(_generate_and_normalize)
     if glb_bytes is None:
