@@ -197,13 +197,15 @@ python -m pytest -q            # 55 tests, isolated temp DB (no live data touche
 
 The backend imports the thesis's V3/V2/V1 pipeline (footprint extraction, the RAG
 retriever, the layout solver, the TopologicPy 3D builder, the CLIP classifier and the
-Hunyuan client) through `pipeline_bridge.py`. These packages
-(`CLAUDE_V3/`, `CLAUDE_V2/`, `CLAUDE/`) currently live in the parent thesis project,
-**one level above `APP/`**, and must be importable for the backend to start.
+Hunyuan client) through `pipeline_bridge.py`. A **self-contained copy** of just the
+needed modules + typology graphs is vendored at **`backend/vendor/`**, so a standalone
+clone of this repo runs out of the box — nothing extra to fetch.
 
-If you clone `APP/` on its own, place those three packages next to it (so the layout
-is `<parent>/{APP, CLAUDE_V3, CLAUDE_V2, CLAUDE}`), or vendor them into `APP/`. The
-JSON typology graphs the RAG reads live in `CLAUDE_V3/extractions/`.
+When the app is run *inside the full thesis tree*, the live packages one level above
+`APP/` take precedence automatically (so ongoing research edits apply); otherwise the
+vendored copy is used. Set `APP_VENDOR_ONLY=1` to force the vendored copy (used to
+verify the clone is complete). The vendored typology graphs live in
+`backend/vendor/CLAUDE_V3/extractions/`.
 
 ---
 

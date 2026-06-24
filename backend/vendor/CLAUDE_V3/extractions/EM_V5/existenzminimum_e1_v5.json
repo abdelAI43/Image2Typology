@@ -1,0 +1,659 @@
+{
+  "graph_id": "existenzminimum_e1_4.5beds_68m2_v05",
+  "typology": "existenzminimum",
+  "sub_variant": "type_e1_single_family_house",
+  "floor_scope": "multi_floor",
+  "provenance_status": "confirmed",
+  "source": {
+    "author": "Marco Giorgio Bevilacqua (primary); synthesis after Hernandez Falagan & Ziaiebigdeli, Lueder, Aureli, Baffa Rivolta & Rossari, LEUWO/KuLaDig",
+    "work": "Alexander Klein and the Existenzminimum: A 'Scientific' Approach to Design Techniques (Nexus Network Journal 13:2, 2011, pp.297-313). Working extraction transcribed from the LLM-assisted synthesis in Reports/Existenzminimum_Brief.md (Gross-Siedlung Bad-Duerrenberg family).",
+    "year": 2011,
+    "pages": "297-313 (esp. Fig. 8 p.310 total areas; Fig. 6 p.~306 loggia type IIB per-room areas; Fig. 3 p.302 Score Method; note 5 p.312 separations; p.311 orientation logic).",
+    "extraction_method": "llm_assisted",
+    "extractor_model": "Claude Opus 4.8 (transcribed from Reports/Existenzminimum_Brief.md)",
+    "human_reviewed": false,
+    "review_notes": "First-pass v5 extraction of Bad-Duerrenberg type E1 (two-storey single-family house) from Reports/Existenzminimum_Brief.md s5-s9, s12, s15. topology_class 'other' (ground hall + upper landing). floor_scope=multi_floor -> stored, never generated from. Per-room areas estimated_from_plan; total 68.20 m2 from Fig. 8. human_reviewed:false."
+  },
+  "applicability_envelope": {
+    "area_m2": {
+      "min": 63,
+      "max": 76
+    },
+    "aspect_ratio": {
+      "min": 1.0,
+      "max": 1.8,
+      "note": "Narrow two-storey row house; per-floor footprint elongated. Estimated."
+    },
+    "footprint_shape": [
+      "rectangle"
+    ],
+    "floor_position": [
+      "ground"
+    ],
+    "building_height_floors": {
+      "min": 2,
+      "max": 2,
+      "note": "Two living floors (E1). E2 plausibly 2-3."
+    },
+    "bed_count": {
+      "min": 4.5,
+      "max": 4.5,
+      "note": "Klein dimensions by bed count (Bevilacqua p.303)."
+    },
+    "era": "designed late 1920s, built 1929-1931 (extended 1936-38)",
+    "region": "Weimar Germany - Gross-Siedlung Bad-Duerrenberg (Leuna-Werke); single-family houses near the station square"
+  },
+  "topology_signature": {
+    "topology_class": "other",
+    "secondary_structures": [
+      "vertical_split",
+      "day_night_split"
+    ],
+    "topology_summary": "Type E1 is a two-storey single-family row house (4.5 beds, 68.20 m2) near the station square. topology_class 'other': a TWO-LEVEL arrangement with two hubs - the ground-floor hall (n_hall, primary hub_node) distributing the day zone (living, kitchen, WC) and the upper landing (n_landing, secondary_hub_node) distributing the night zone (bedrooms, bath), linked by the stair. secondary_structures=['vertical_split','day_night_split']. The day/night separation is VERTICAL (day below, night above). E1 has 4.5 beds WITHOUT gender separation (a single children's zone), unlike the same-bed-count C7. floor_scope=multi_floor -> stored but never generated from.",
+    "hub_node": "n_hall",
+    "secondary_hub_node": "n_landing",
+    "expected_hub_degree_range": [
+      3,
+      5
+    ],
+    "required_chains": [
+      [
+        "n_hall",
+        "n_living"
+      ],
+      [
+        "n_hall",
+        "n_kitchen"
+      ],
+      [
+        "n_hall",
+        "n_stair",
+        "n_landing"
+      ],
+      [
+        "n_landing",
+        "n_bedroom_parents"
+      ],
+      [
+        "n_landing",
+        "n_bath"
+      ],
+      [
+        "n_landing",
+        "n_kinderzimmer"
+      ]
+    ],
+    "forbidden_adjacencies": [
+      [
+        "n_living",
+        "n_bedroom_parents"
+      ],
+      [
+        "n_kitchen",
+        "n_bedroom_parents"
+      ],
+      [
+        "n_living",
+        "n_kinderzimmer"
+      ],
+      [
+        "n_kitchen",
+        "n_kinderzimmer"
+      ]
+    ],
+    "polarity_axes": [
+      {
+        "axis": "day_below_vs_night_above",
+        "axis_type": "day_night",
+        "positive_side": [
+          "n_hall",
+          "n_living",
+          "n_kitchen",
+          "n_wc"
+        ],
+        "negative_side": [
+          "n_landing",
+          "n_bedroom_parents",
+          "n_kinderzimmer",
+          "n_bath"
+        ],
+        "orientation_labels": {
+          "positive_label": "GROUND - day zone",
+          "negative_label": "UPPER - night zone"
+        },
+        "note": "PRIMARY axis is VERTICAL (Klein's standard two-storey zoning): ground floor = day (living, kitchen, WC), upper floor = night (bedrooms, bath). Carried by secondary_structures=['vertical_split']. axis_type day_night reused for the day/night meaning; there is no per-node floor field (schema rule) - the split is described, not solved, because floor_scope=multi_floor."
+      },
+      {
+        "axis": "public_to_private_gradient",
+        "axis_type": "public_private",
+        "positive_side": [
+          "n_hall",
+          "n_living"
+        ],
+        "negative_side": [
+          "n_bedroom_parents",
+          "n_kinderzimmer",
+          "n_bath"
+        ],
+        "orientation_labels": {
+          "positive_label": "PUBLIC (entry / living)",
+          "negative_label": "PRIVATE (bedrooms / bath)"
+        },
+        "note": "Secondary axis, family-wide (brief s9): entry/gallery/Diele (public/semi_public) -> living (semi_public) -> bedrooms/bath (private)."
+      }
+    ],
+    "reference_plan": {
+      "figure": "Fig. 8 (type E1, 68.20 m2)",
+      "publication": "Bevilacqua 2011, Fig. 8 p.310 (E1) / p.308 program text (E2)",
+      "project": "Gross-Siedlung Bad-Duerrenberg, 1929-31 (Klein, designer); single-family houses near the station square",
+      "actual_area_m2": 68.2,
+      "estimated_dimensions_m": {
+        "width_ew_m": 6.5,
+        "depth_ns_m": 8.0,
+        "note": "Per-floor footprint of a narrow two-storey house; estimated. (E2 has no plan.)"
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "n_hall",
+      "label": "diele",
+      "function_category": "transition",
+      "exterior_facing": "required",
+      "light_requirement": "low",
+      "privacy_tier": "semi_public",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": true,
+      "is_entry": true,
+      "display_label": "Hall (ground)",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "transition",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.05,
+        "max": 0.08,
+        "note": "Ground-floor hall (Diele) + stair foot; entered from the street (is_entry) and the ground distribution hub.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "ground_floor_hall_and_stair_foot_entered_from_street"
+    },
+    {
+      "id": "n_living",
+      "label": "wohnzimmer",
+      "function_category": "social",
+      "exterior_facing": "required",
+      "light_requirement": "high",
+      "privacy_tier": "semi_public",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular_proportioned",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Living",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "day",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "square",
+      "area_ratio": {
+        "min": 0.18,
+        "max": 0.26,
+        "note": "Ground-floor living, garden side.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "ground_day_garden_side"
+    },
+    {
+      "id": "n_kitchen",
+      "label": "kueche",
+      "function_category": "service",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "semi_private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Kitchen",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "day",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.07,
+        "max": 0.11,
+        "note": "Ground-floor kitchen, street side.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "ground_day_street_side"
+    },
+    {
+      "id": "n_wc",
+      "label": "wc",
+      "function_category": "service",
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "WC (ground)",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "service",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.02,
+        "max": 0.03,
+        "note": "Ground-floor WC.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "ground_floor_wc"
+    },
+    {
+      "id": "n_stair",
+      "label": "treppe",
+      "function_category": "circulation",
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "semi_public",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "linear",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Stair",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "transition",
+        "position_in_zone": "center"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.03,
+        "max": 0.05,
+        "note": "Internal stair: the vertical day/night separator.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "vertical_spine_day_below_night_above"
+    },
+    {
+      "id": "n_landing",
+      "label": "flur_og",
+      "function_category": "circulation",
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "semi_private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Upper Landing",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "transition",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.03,
+        "max": 0.05,
+        "note": "Upper landing; distributes the bedrooms and bath (the upper hub).",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "upper_floor_bedroom_distributor"
+    },
+    {
+      "id": "n_bedroom_parents",
+      "label": "elternschlafzimmer",
+      "function_category": "private",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Parents",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "night",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "square",
+      "area_ratio": {
+        "min": 0.14,
+        "max": 0.2,
+        "note": "Upper-floor parents' bedroom.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "upper_floor"
+    },
+    {
+      "id": "n_kinderzimmer",
+      "label": "kinderzimmer",
+      "function_category": "private",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Children",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "night",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "square",
+      "area_ratio": {
+        "min": 0.12,
+        "max": 0.18,
+        "note": "Upper-floor single (undivided) children's zone - E1 has NO gender split (p.308).",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "upper_floor_single_zone"
+    },
+    {
+      "id": "n_bath",
+      "label": "bad",
+      "function_category": "wellness",
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Bath (upper)",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "wellness",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.04,
+        "max": 0.07,
+        "note": "Upper-floor bath off the landing.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "upper_floor_bath"
+    }
+  ],
+  "edges": [
+    {
+      "source": "n_hall",
+      "target": "n_living",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "left-of",
+      "rationale": "Ground hall reaches the living (day zone). estimated_from_plan."
+    },
+    {
+      "source": "n_hall",
+      "target": "n_kitchen",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "right-of",
+      "rationale": "Ground hall reaches the kitchen (day zone). estimated_from_plan."
+    },
+    {
+      "source": "n_hall",
+      "target": "n_wc",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "right-of",
+      "rationale": "Ground-floor WC off the hall. estimated_from_plan."
+    },
+    {
+      "source": "n_hall",
+      "target": "n_stair",
+      "adjacency_type": "through_circulation",
+      "strength": "required",
+      "spatial_relation": "above",
+      "rationale": "Hall opens to the stair foot. estimated_from_plan."
+    },
+    {
+      "source": "n_stair",
+      "target": "n_landing",
+      "adjacency_type": "through_circulation",
+      "strength": "required",
+      "spatial_relation": "above",
+      "rationale": "Stair rises to the upper landing (night zone). VERTICAL link."
+    },
+    {
+      "source": "n_landing",
+      "target": "n_bedroom_parents",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "left-of",
+      "rationale": "Upper landing distributes the parents' bedroom. estimated_from_plan."
+    },
+    {
+      "source": "n_landing",
+      "target": "n_bath",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "right-of",
+      "rationale": "Upper landing reaches the bath. estimated_from_plan."
+    },
+    {
+      "source": "n_landing",
+      "target": "n_kinderzimmer",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "right-of",
+      "rationale": "Upper landing distributes a children's room. estimated_from_plan."
+    }
+  ],
+  "geometric_hints": {
+    "hub_position": "center",
+    "entry_direction": "south",
+    "block_axis": "any",
+    "additional_hints": {
+      "frame_convention": "MULTI-FLOOR illustration (no z): the layout_seed places ground rooms in the lower band (y 0-0.5) and upper rooms in the upper band (y 0.5-1.0), bridged by the stair. This is NOT a real plan - E1/E2 are floor_scope=multi_floor and never generated from.",
+      "vertical_split": "Day zone on the ground (living, kitchen, WC, hall); night zone on the upper floor (bedrooms, bath, landing). The stair is the day/night separator.",
+      "two_hubs": "hub_node=n_hall (ground day distributor); secondary_hub_node=n_landing (upper night distributor)."
+    }
+  },
+  "visualization": {
+    "layout_preference": "kamada_kawai",
+    "node_size_basis": "degree",
+    "edge_width_basis": "strength",
+    "highlight_hub": true
+  },
+  "layout_seed": {
+    "direction_convention": "x_east_y_north_origin_sw",
+    "confidence": "estimated_from_spatial_relations",
+    "_note": "MULTI-FLOOR illustrative seed (ground y<0.5, upper y>0.5, stair bridges). Not a validated tiling and not consumed by M4 (floor_scope=multi_floor).",
+    "rooms": [
+      {
+        "id": "n_living",
+        "x_frac": 0.0,
+        "y_frac": 0.0,
+        "w_frac": 0.4,
+        "h_frac": 0.5,
+        "confidence": "estimated",
+        "_note": "Ground, west/garden side."
+      },
+      {
+        "id": "n_hall",
+        "x_frac": 0.4,
+        "y_frac": 0.0,
+        "w_frac": 0.2,
+        "h_frac": 0.5,
+        "confidence": "estimated",
+        "_note": "Ground central hall column; touches living, kitchen, stair."
+      },
+      {
+        "id": "n_kitchen",
+        "x_frac": 0.6,
+        "y_frac": 0.0,
+        "w_frac": 0.4,
+        "h_frac": 0.3,
+        "confidence": "estimated",
+        "_note": "Ground, east/street side; touches hall."
+      },
+      {
+        "id": "n_wc",
+        "x_frac": 0.6,
+        "y_frac": 0.3,
+        "w_frac": 0.4,
+        "h_frac": 0.2,
+        "confidence": "arbitrary",
+        "_note": "Ground WC; touches hall."
+      },
+      {
+        "id": "n_stair",
+        "x_frac": 0.4,
+        "y_frac": 0.35,
+        "w_frac": 0.2,
+        "h_frac": 0.3,
+        "confidence": "estimated",
+        "_note": "Vertical spine; bridges ground hall (below) and upper landing (above)."
+      },
+      {
+        "id": "n_landing",
+        "x_frac": 0.4,
+        "y_frac": 0.55,
+        "w_frac": 0.25,
+        "h_frac": 0.3,
+        "confidence": "estimated",
+        "_note": "Upper landing; touches stair and the bedrooms."
+      },
+      {
+        "id": "n_bedroom_parents",
+        "x_frac": 0.0,
+        "y_frac": 0.5,
+        "w_frac": 0.4,
+        "h_frac": 0.5,
+        "confidence": "estimated",
+        "_note": "Upper, west; touches landing."
+      },
+      {
+        "id": "n_bath",
+        "x_frac": 0.4,
+        "y_frac": 0.85,
+        "w_frac": 0.25,
+        "h_frac": 0.15,
+        "confidence": "estimated",
+        "_note": "Upper, touches landing (above)."
+      },
+      {
+        "id": "n_kinderzimmer",
+        "x_frac": 0.65,
+        "y_frac": 0.5,
+        "w_frac": 0.35,
+        "h_frac": 0.5,
+        "confidence": "estimated",
+        "_note": "Upper, east; touches landing."
+      }
+    ]
+  },
+  "quality_metrics": [
+    {
+      "id": "qm_vertical_day_night",
+      "description": "Day zone (ground) separated from the night zone (upper) by floor.",
+      "category": "habitability",
+      "expected_value": true,
+      "source_ref": "Klein two-storey zoning; note 5 p.312"
+    },
+    {
+      "id": "qm_gender_separation",
+      "description": "Children divisible by sex.",
+      "category": "habitability",
+      "expected_value": false,
+      "source_ref": "p.308 (E1 = NO gender split; E2 larger, inferred separable)"
+    },
+    {
+      "id": "qm_flurlose_wohnung",
+      "description": "Minimised circulation; hall + landing distribute each floor.",
+      "category": "circulation",
+      "expected_value": true,
+      "source_ref": "Bevilacqua p.311; Lueder via Aureli"
+    }
+  ],
+  "parametric_family": {
+    "family_id": "klein_bad_durrenberg_existenzminimum",
+    "position_in_family": {
+      "bed_count": 4.5,
+      "area_m2": 68.2
+    },
+    "related_graph_ids": [
+      "existenzminimum_l_2.5beds_42m2_v05",
+      "existenzminimum_c2_3.5beds_54m2_v05",
+      "existenzminimum_c9_4.5beds_60m2_v05",
+      "existenzminimum_c7_4.5beds_70m2_v05",
+      "existenzminimum_c13_5.5beds_75m2_v05",
+      "existenzminimum_c16_84m2_v05",
+      "existenzminimum_e2_5.5beds_v05"
+    ]
+  },
+  "field_evidence": [
+    {
+      "field": "family_dna_day_night_split",
+      "tag": "secondary_text",
+      "note": "Two-zone day/night plan, minimised circulation ('flurlose Wohnung' - the corridor replaced by a bright living-room/Diele). Bevilacqua 2011 p.311; Lueder via Aureli."
+    },
+    {
+      "field": "forbidden_separations",
+      "tag": "primary_text",
+      "note": "Klein 1928 separations (parents<->children; living<->bedrooms; kitchen<->dining) via Bevilacqua note 5, p.312. Reading (brief s8): acoustic/visual separation + no through-route; a (sliding) door is permitted, an open merge is not."
+    },
+    {
+      "field": "orientation_logic",
+      "tag": "secondary_text",
+      "note": "Bevilacqua p.311: apartment blocks arrayed N-S -> day rooms west / night rooms east; loggia types arrayed E-W -> living south / service north."
+    },
+    {
+      "field": "total_area_fig8",
+      "tag": "secondary_text",
+      "note": "Per-type TOTAL area printed in Fig. 8 (p.310). Only L=41.72 m2 is independently corroborated (LEUWO museum apartment). Totals for C2/C7/C9/C13/C16/E1 likely originate in Ebisawa 2018 or Baffa Rivolta & Rossari 1975 - verify."
+    },
+    {
+      "field": "per_room_areas",
+      "tag": "estimated_from_plan",
+      "note": "Only Fig. 6 (loggia type IIB: living 16.94 / parents 12.28 / child 5.82 / kitchen 4.20 m2) prints per-room areas. ALL other per-room areas (and the area_ratio fractions derived here) are estimated_from_plan or unrecoverable (brief s5, s14)."
+    },
+    {
+      "field": "hub_device",
+      "tag": "estimated_from_plan",
+      "note": "Hub varies by type: room_hub (living) in L; corridor_hub (Diele n_hall) in the C-series; n_hall(ground)+n_landing(upper) in E1/E2. C-series 'two apartments per landing' is secondary_text (Atlas of Interiors/Polimi after Bevilacqua); the rest is estimated_from_plan."
+    },
+    {
+      "field": "layout_seed",
+      "tag": "estimated_from_plan",
+      "note": "Coarse spatial-intent map rebuilt into [0,1] fractions from the Fig. 8 plan drawings; NOT a validated tiling (brief s14.8)."
+    },
+    {
+      "field": "multi_floor_quarantine",
+      "tag": "estimated_from_plan",
+      "note": "floor_scope=multi_floor: this two-storey house is STORED for family completeness but is filtered out of retrieval-for-generation and NEVER passed to the M4 solver (schema floor_scope rule). The layout_seed conflates the two floors (no z) and is illustrative only."
+    },
+    {
+      "field": "E1_no_gender_split",
+      "tag": "primary_text",
+      "note": "E1 (4.5 beds) explicitly does NOT provide gender separation (p.308) - a single children's zone, unlike the same-bed-count C7."
+    }
+  ],
+  "extraction_notes": "Type E1 single-family house, topology_class 'other', floor_scope=multi_floor (stored, NEVER generated from - schema rule). ENUM MAPPINGS: brief privacy 'service' -> 'semi_private' (kitchen); brief connection 'open threshold'/'stair' -> through_circulation. Two hubs: n_hall (ground) + n_landing (upper). The layout_seed conflates both floors (no z field, per schema) and is illustrative only. E1 = 4.5 beds WITHOUT gender separation (p.308), unlike the same-bed-count C7. human_reviewed:false."
+}

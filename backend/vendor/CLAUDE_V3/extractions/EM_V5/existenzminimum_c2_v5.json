@@ -1,0 +1,570 @@
+{
+  "graph_id": "existenzminimum_c2_3.5beds_54m2_v05",
+  "typology": "existenzminimum",
+  "sub_variant": "type_c2_apartment_block",
+  "floor_scope": "single_floor",
+  "provenance_status": "confirmed",
+  "source": {
+    "author": "Marco Giorgio Bevilacqua (primary); synthesis after Hernandez Falagan & Ziaiebigdeli, Lueder, Aureli, Baffa Rivolta & Rossari, LEUWO/KuLaDig",
+    "work": "Alexander Klein and the Existenzminimum: A 'Scientific' Approach to Design Techniques (Nexus Network Journal 13:2, 2011, pp.297-313). Working extraction transcribed from the LLM-assisted synthesis in Reports/Existenzminimum_Brief.md (Gross-Siedlung Bad-Duerrenberg family).",
+    "year": 2011,
+    "pages": "297-313 (esp. Fig. 8 p.310 total areas; Fig. 6 p.~306 loggia type IIB per-room areas; Fig. 3 p.302 Score Method; note 5 p.312 separations; p.311 orientation logic).",
+    "extraction_method": "llm_assisted",
+    "extractor_model": "Claude Opus 4.8 (transcribed from Reports/Existenzminimum_Brief.md)",
+    "human_reviewed": false,
+    "review_notes": "First-pass v5 extraction of Bad-Duerrenberg type C2 (apartment block) from Reports/Existenzminimum_Brief.md s5-s9, s15. corridor_hub (Diele n_hall). No gender split (1 children's room). All per-room areas estimated_from_plan; total 54.13 m2 from Fig. 8. human_reviewed:false."
+  },
+  "applicability_envelope": {
+    "area_m2": {
+      "min": 50,
+      "max": 58
+    },
+    "aspect_ratio": {
+      "min": 1.0,
+      "max": 1.5,
+      "note": "Estimated from Klein's successive-increments grid (width 7.7-11.7 m, depth 8.5-11.6 m) and the 54.13 m2 total."
+    },
+    "footprint_shape": [
+      "rectangle"
+    ],
+    "floor_position": [
+      "any"
+    ],
+    "building_height_floors": {
+      "min": 3,
+      "max": 3,
+      "note": "Stair-access apartment block; blocks closing the central axis are three-storey. 'One staircase serves two apartments per floor' (Atlas of Interiors, after Bevilacqua); a local report implies some blocks originally had three (brief s13 conflict)."
+    },
+    "bed_count": {
+      "min": 3.5,
+      "max": 3.5,
+      "note": "Klein dimensions by bed count (Bevilacqua p.303)."
+    },
+    "era": "designed late 1920s, built 1929-1931 (extended 1936-38)",
+    "region": "Weimar Germany - Gross-Siedlung Bad-Duerrenberg (Leuna-Werke), near Merseburg/Leipzig"
+  },
+  "topology_signature": {
+    "topology_class": "corridor_hub",
+    "secondary_structures": [
+      "day_night_split"
+    ],
+    "topology_summary": "Type C2 is an apartment-block member of Klein's family (~3.5 beds, 54.13 m2 total) modelled as a corridor_hub: a small entrance hall (Diele, n_hall) off the stairwell landing is the distribution hub, reaching the day zone (living+kitchen, WEST) and the night zone (bedrooms+bath, EAST) along independent routes that never cross ('flurlose Wohnung'). secondary_structures=['day_night_split']. C2 is the 3.5-bed workhorse with one (undivided) children's room and no gender split. The day<->night separation is encoded as forbidden_adjacencies between every day room and every night room (they meet only through the Diele) - the brief s8 reading ('door allowed, open merge forbidden') is tightened here to 'no shared wall' for the M4 solver, consistent with the existing C2 extraction.",
+    "hub_node": "n_hall",
+    "expected_hub_degree_range": [
+      4,
+      6
+    ],
+    "required_chains": [
+      [
+        "n_entrance",
+        "n_hall"
+      ],
+      [
+        "n_hall",
+        "n_living"
+      ],
+      [
+        "n_living",
+        "n_kitchen"
+      ],
+      [
+        "n_hall",
+        "n_bedroom_parents"
+      ],
+      [
+        "n_hall",
+        "n_bath"
+      ],
+      [
+        "n_hall",
+        "n_kinderzimmer"
+      ]
+    ],
+    "forbidden_adjacencies": [
+      [
+        "n_living",
+        "n_bedroom_parents"
+      ],
+      [
+        "n_kitchen",
+        "n_bedroom_parents"
+      ],
+      [
+        "n_entrance",
+        "n_bedroom_parents"
+      ],
+      [
+        "n_living",
+        "n_kinderzimmer"
+      ],
+      [
+        "n_kitchen",
+        "n_kinderzimmer"
+      ],
+      [
+        "n_entrance",
+        "n_kinderzimmer"
+      ]
+    ],
+    "polarity_axes": [
+      {
+        "axis": "day_west_vs_night_east",
+        "axis_type": "day_night",
+        "positive_side": [
+          "n_living",
+          "n_kitchen"
+        ],
+        "negative_side": [
+          "n_bedroom_parents",
+          "n_kinderzimmer",
+          "n_bath"
+        ],
+        "orientation_labels": {
+          "positive_label": "WEST - day rooms (living, kitchen)",
+          "negative_label": "EAST - night rooms (bedrooms, bath)"
+        },
+        "note": "PRIMARY axis: blocks arrayed N-S so day rooms (living, kitchen) face WEST and night rooms (bedrooms, bath) face EAST (Bevilacqua p.311). The Diele bridges them so the two routes never cross."
+      },
+      {
+        "axis": "public_to_private_gradient",
+        "axis_type": "public_private",
+        "positive_side": [
+          "n_hall",
+          "n_living"
+        ],
+        "negative_side": [
+          "n_bedroom_parents",
+          "n_kinderzimmer",
+          "n_bath"
+        ],
+        "orientation_labels": {
+          "positive_label": "PUBLIC (entry / living)",
+          "negative_label": "PRIVATE (bedrooms / bath)"
+        },
+        "note": "Secondary axis, family-wide (brief s9): entry/gallery/Diele (public/semi_public) -> living (semi_public) -> bedrooms/bath (private)."
+      }
+    ],
+    "reference_plan": {
+      "figure": "Fig. 8 (type C2, 54.13 m2)",
+      "publication": "Bevilacqua 2011, Fig. 8 p.310",
+      "project": "Gross-Siedlung Bad-Duerrenberg, 1929-31 (Klein, designer)",
+      "actual_area_m2": 54.13,
+      "estimated_dimensions_m": {
+        "width_ew_m": 7.7,
+        "depth_ns_m": 7.0,
+        "note": "Rough near-square estimate from the total area; not annotated in the source."
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "n_entrance",
+      "label": "eingang",
+      "function_category": "transition",
+      "exterior_facing": "required",
+      "light_requirement": "low",
+      "privacy_tier": "semi_public",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "is_entry": true,
+      "display_label": "Entry",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "transition",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.02,
+        "max": 0.05,
+        "note": "Entry threshold / front door off the common Treppenhaus landing; connects the unit to the building's common circulation.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "apartment_front_door_off_common_stair_landing"
+    },
+    {
+      "id": "n_hall",
+      "label": "diele",
+      "function_category": "transition",
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "semi_public",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": true,
+      "is_entry": false,
+      "display_label": "Hall (Diele)",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "transition",
+        "position_in_zone": "center"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.05,
+        "max": 0.08,
+        "note": "Small entrance hall (Diele) inside the front door; the internal distribution hub.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "diele_internal_distribution_hub"
+    },
+    {
+      "id": "n_living",
+      "label": "wohnzimmer",
+      "function_category": "social",
+      "exterior_facing": "required",
+      "light_requirement": "high",
+      "privacy_tier": "semi_public",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular_proportioned",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Living",
+      "sun_orientation": "west",
+      "relative_position": {
+        "zone": "day",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "square",
+      "area_ratio": {
+        "min": 0.3,
+        "max": 0.37,
+        "note": "Largest room; living+dining (Essplatz). West/day side.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "day_zone_west"
+    },
+    {
+      "id": "n_kitchen",
+      "label": "kueche",
+      "function_category": "service",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "semi_private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Kitchen",
+      "sun_orientation": "west",
+      "relative_position": {
+        "zone": "day",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.08,
+        "max": 0.12,
+        "note": "Near-minimal kitchen; west/day side, by the living group.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "day_zone_west_north"
+    },
+    {
+      "id": "n_bedroom_parents",
+      "label": "elternschlafzimmer",
+      "function_category": "private",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Parents",
+      "sun_orientation": "east",
+      "relative_position": {
+        "zone": "night",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "tall",
+      "area_ratio": {
+        "min": 0.18,
+        "max": 0.24,
+        "note": "Parents' bedroom (2 beds); east/night side.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "night_zone_east"
+    },
+    {
+      "id": "n_kinderzimmer",
+      "label": "kinderzimmer",
+      "function_category": "private",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Children",
+      "sun_orientation": "east",
+      "relative_position": {
+        "zone": "night",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "wide",
+      "area_ratio": {
+        "min": 0.12,
+        "max": 0.2,
+        "note": "Single (undivided) children's room; east/night side.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "night_zone_east_south"
+    },
+    {
+      "id": "n_bath",
+      "label": "bad",
+      "function_category": "wellness",
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Bath",
+      "sun_orientation": "east",
+      "relative_position": {
+        "zone": "wellness",
+        "position_in_zone": "center"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.04,
+        "max": 0.07,
+        "note": "Bath in the night pocket, reached from the Diele independently of the living.",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "night_pocket_reached_from_diele"
+    }
+  ],
+  "edges": [
+    {
+      "source": "n_entrance",
+      "target": "n_hall",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "above",
+      "rationale": "The apartment front door opens from the common stair landing into the Diele (the internal distributor). estimated_from_plan."
+    },
+    {
+      "source": "n_hall",
+      "target": "n_living",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "left-of",
+      "rationale": "The Diele reaches the day zone (living, WEST/left) directly - day route. estimated_from_plan."
+    },
+    {
+      "source": "n_hall",
+      "target": "n_bedroom_parents",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "right-of",
+      "rationale": "The Diele reaches the night zone (parents' bedroom, EAST/right) along an independent route that never crosses the day route. estimated_from_plan."
+    },
+    {
+      "source": "n_hall",
+      "target": "n_bath",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "right-of",
+      "rationale": "Bath reached from the Diele, kept inside the night (east) pocket. estimated_from_plan."
+    },
+    {
+      "source": "n_hall",
+      "target": "n_kinderzimmer",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "right-of",
+      "rationale": "Children's room reached from the Diele without crossing the day zone. estimated_from_plan."
+    },
+    {
+      "source": "n_living",
+      "target": "n_kitchen",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "above",
+      "rationale": "Kitchen grouped with the living/day zone (WEST), north of the living. estimated_from_plan."
+    }
+  ],
+  "geometric_hints": {
+    "hub_position": "center",
+    "entry_direction": "south",
+    "block_axis": "north_south",
+    "additional_hints": {
+      "frame_convention": "REAL solar frame (Klein's rule). x: WEST=day(0) -> EAST=night(1). y: south(0)->north(1). Diele central. Bevilacqua p.311: blocks N-S so day rooms west, night rooms east.",
+      "diele_hub": "The Diele (n_hall) is the corridor_hub: day and night zones are reached from it independently so routes never cross.",
+      "bath_in_night_pocket": "Bath/WC sit on the EAST night side adjacent to the bedrooms and are reached from the Diele - inside the night pocket, reinforcing the living<->bedroom separation (brief s9)."
+    }
+  },
+  "visualization": {
+    "layout_preference": "kamada_kawai",
+    "node_size_basis": "degree",
+    "edge_width_basis": "strength",
+    "highlight_hub": true
+  },
+  "layout_seed": {
+    "direction_convention": "x_east_y_north_origin_sw",
+    "confidence": "estimated_from_spatial_relations",
+    "_note": "Intent map. x: west/day -> east/night, separated by the central Diele band. Required hall->room edges made to touch; day and night rooms kept apart (forbidden). Areas estimated_from_plan.",
+    "rooms": [
+      {
+        "id": "n_living",
+        "x_frac": 0.0,
+        "y_frac": 0.0,
+        "w_frac": 0.44,
+        "h_frac": 0.73,
+        "confidence": "estimated",
+        "_note": "West/day, lower; large living (>=30%)."
+      },
+      {
+        "id": "n_kitchen",
+        "x_frac": 0.0,
+        "y_frac": 0.73,
+        "w_frac": 0.44,
+        "h_frac": 0.27,
+        "confidence": "estimated",
+        "_note": "NW/day, north of living."
+      },
+      {
+        "id": "n_entrance",
+        "x_frac": 0.44,
+        "y_frac": 0.0,
+        "w_frac": 0.07,
+        "h_frac": 0.12,
+        "confidence": "estimated",
+        "_note": "Front door on the south perimeter; opens into the Diele above."
+      },
+      {
+        "id": "n_hall",
+        "x_frac": 0.44,
+        "y_frac": 0.12,
+        "w_frac": 0.07,
+        "h_frac": 0.88,
+        "confidence": "estimated",
+        "_note": "Diele spine above the entry; the hub. Touches the day column (W) and every night room (E)."
+      },
+      {
+        "id": "n_kinderzimmer",
+        "x_frac": 0.51,
+        "y_frac": 0.12,
+        "w_frac": 0.49,
+        "h_frac": 0.29,
+        "confidence": "estimated",
+        "_note": "SE/night; touches the Diele."
+      },
+      {
+        "id": "n_bath",
+        "x_frac": 0.51,
+        "y_frac": 0.41,
+        "w_frac": 0.49,
+        "h_frac": 0.097,
+        "confidence": "estimated",
+        "_note": "Night-pocket bath; touches the Diele."
+      },
+      {
+        "id": "n_bedroom_parents",
+        "x_frac": 0.51,
+        "y_frac": 0.507,
+        "w_frac": 0.49,
+        "h_frac": 0.378,
+        "confidence": "estimated",
+        "_note": "NE/night; touches the Diele."
+      }
+    ]
+  },
+  "quality_metrics": [
+    {
+      "id": "qm_flurlose_wohnung",
+      "description": "No dark corridor; the Diele distributes day and night zones along non-crossing routes.",
+      "category": "circulation",
+      "expected_value": true,
+      "source_ref": "Lueder via Aureli; Bevilacqua p.311"
+    },
+    {
+      "id": "qm_day_night_orientation",
+      "description": "Day rooms face west, night rooms east (homogeneous orientation per zone, Score criterion 17).",
+      "category": "hygienic",
+      "expected_value": true,
+      "source_ref": "Bevilacqua p.311 + Fig. 3 criterion 17"
+    },
+    {
+      "id": "qm_parents_children_separation",
+      "description": "Parents' bedroom separated from children's rooms.",
+      "category": "habitability",
+      "expected_value": true,
+      "source_ref": "Klein 1928 via note 5 p.312"
+    },
+    {
+      "id": "qm_gender_separation",
+      "description": "Children divisible by sex (two separable children's rooms).",
+      "category": "habitability",
+      "expected_value": false,
+      "source_ref": "Bevilacqua Fig. 3 criterion 21; p.308"
+    }
+  ],
+  "parametric_family": {
+    "family_id": "klein_bad_durrenberg_existenzminimum",
+    "position_in_family": {
+      "bed_count": 3.5,
+      "area_m2": 54.13
+    },
+    "related_graph_ids": [
+      "existenzminimum_l_2.5beds_42m2_v05",
+      "existenzminimum_c9_4.5beds_60m2_v05",
+      "existenzminimum_c7_4.5beds_70m2_v05",
+      "existenzminimum_c13_5.5beds_75m2_v05",
+      "existenzminimum_c16_84m2_v05",
+      "existenzminimum_e1_4.5beds_68m2_v05",
+      "existenzminimum_e2_5.5beds_v05"
+    ]
+  },
+  "field_evidence": [
+    {
+      "field": "family_dna_day_night_split",
+      "tag": "secondary_text",
+      "note": "Two-zone day/night plan, minimised circulation ('flurlose Wohnung' - the corridor replaced by a bright living-room/Diele). Bevilacqua 2011 p.311; Lueder via Aureli."
+    },
+    {
+      "field": "forbidden_separations",
+      "tag": "primary_text",
+      "note": "Klein 1928 separations (parents<->children; living<->bedrooms; kitchen<->dining) via Bevilacqua note 5, p.312. Reading (brief s8): acoustic/visual separation + no through-route; a (sliding) door is permitted, an open merge is not."
+    },
+    {
+      "field": "orientation_logic",
+      "tag": "secondary_text",
+      "note": "Bevilacqua p.311: apartment blocks arrayed N-S -> day rooms west / night rooms east; loggia types arrayed E-W -> living south / service north."
+    },
+    {
+      "field": "total_area_fig8",
+      "tag": "secondary_text",
+      "note": "Per-type TOTAL area printed in Fig. 8 (p.310). Only L=41.72 m2 is independently corroborated (LEUWO museum apartment). Totals for C2/C7/C9/C13/C16/E1 likely originate in Ebisawa 2018 or Baffa Rivolta & Rossari 1975 - verify."
+    },
+    {
+      "field": "per_room_areas",
+      "tag": "estimated_from_plan",
+      "note": "Only Fig. 6 (loggia type IIB: living 16.94 / parents 12.28 / child 5.82 / kitchen 4.20 m2) prints per-room areas. ALL other per-room areas (and the area_ratio fractions derived here) are estimated_from_plan or unrecoverable (brief s5, s14)."
+    },
+    {
+      "field": "hub_device",
+      "tag": "estimated_from_plan",
+      "note": "Hub varies by type: room_hub (living) in L; corridor_hub (Diele n_hall) in the C-series; n_hall(ground)+n_landing(upper) in E1/E2. C-series 'two apartments per landing' is secondary_text (Atlas of Interiors/Polimi after Bevilacqua); the rest is estimated_from_plan."
+    },
+    {
+      "field": "layout_seed",
+      "tag": "estimated_from_plan",
+      "note": "Coarse spatial-intent map rebuilt into [0,1] fractions from the Fig. 8 plan drawings; NOT a validated tiling (brief s14.8)."
+    }
+  ],
+  "extraction_notes": "Type C2 apartment block, corridor_hub. ENUM MAPPINGS: brief privacy 'service' -> 'semi_private' (kitchen). The brief s8 'separation = door allowed' reading is encoded for M4 as HARD forbidden_adjacencies between every day room (living/kitchen) and every night room (bedrooms) - they meet only through the Diele; this matches the existing C2 room_hub extraction's treatment and keeps the M4 solver's day/night zones clean. INFERRED for connectivity: hall->children's room edge(s) (the brief s15 omits the C2 children's edge).  All per-room areas estimated_from_plan; only the Fig. 8 total (54.13 m2) is sourced. human_reviewed:false."
+}

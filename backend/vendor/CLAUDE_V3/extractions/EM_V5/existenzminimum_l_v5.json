@@ -1,0 +1,616 @@
+{
+  "graph_id": "existenzminimum_l_2.5beds_42m2_v05",
+  "typology": "existenzminimum",
+  "sub_variant": "type_l_loggia_laubenganghaus",
+  "floor_scope": "single_floor",
+  "provenance_status": "confirmed",
+  "source": {
+    "author": "Marco Giorgio Bevilacqua (primary); synthesis after Hernandez Falagan & Ziaiebigdeli, Lueder, Aureli, Baffa Rivolta & Rossari, LEUWO/KuLaDig",
+    "work": "Alexander Klein and the Existenzminimum: A 'Scientific' Approach to Design Techniques (Nexus Network Journal 13:2, 2011, pp.297-313). Working extraction transcribed from the LLM-assisted synthesis in Reports/Existenzminimum_Brief.md (Gross-Siedlung Bad-Duerrenberg family).",
+    "year": 2011,
+    "pages": "297-313 (esp. Fig. 8 p.310 total areas; Fig. 6 p.~306 loggia type IIB per-room areas; Fig. 3 p.302 Score Method; note 5 p.312 separations; p.311 orientation logic).",
+    "extraction_method": "llm_assisted",
+    "extractor_model": "Claude Opus 4.8 (transcribed from Reports/Existenzminimum_Brief.md)",
+    "human_reviewed": false,
+    "review_notes": "First-pass v5 extraction of the Bad-Duerrenberg type L (loggia / Laubenganghaus) from Reports/Existenzminimum_Brief.md s5-s9, s15. room_hub (living as distributor). Per-room areas transferred from the related Fig. 6 'type IIB' plan (only the 41.72 m2 total is confirmed for L); all flagged estimated_from_plan / transferred_from. human_reviewed:false."
+  },
+  "applicability_envelope": {
+    "area_m2": {
+      "min": 40,
+      "max": 44
+    },
+    "aspect_ratio": {
+      "min": 1.0,
+      "max": 1.5,
+      "note": "Small, near-square loggia unit; dimensions estimated from Klein's successive-increments grid (width 7.7-11.7 m, depth 8.5-11.6 m) and the 41.72 m2 total."
+    },
+    "footprint_shape": [
+      "rectangle"
+    ],
+    "floor_position": [
+      "any"
+    ],
+    "building_height_floors": {
+      "min": 2,
+      "max": 4,
+      "note": "Laubenganghaus gallery-access slab; arrayed E-W."
+    },
+    "bed_count": {
+      "min": 2.5,
+      "max": 2.5,
+      "note": "Smallest type ('germ cell'): parents' bed + a child allowance behind the sliding partition."
+    },
+    "era": "designed late 1920s, built 1929-1931 (extended 1936-38)",
+    "region": "Weimar Germany - Gross-Siedlung Bad-Duerrenberg (Leuna-Werke), near Merseburg/Leipzig"
+  },
+  "topology_signature": {
+    "topology_class": "room_hub",
+    "secondary_structures": [
+      "day_night_split"
+    ],
+    "topology_summary": "Type L is the loggia/Laubenganghaus 'germ cell' (2.5 beds, 41.72 m2) and the only family member that uses a room_hub: the living room is the distributor (hub_node n_living), entered from the north access gallery and opening south to the loggia. The sleeping zone (parents + a small child bed) sits behind a wooden sliding partition (Schiebewand) that can merge with the living; the kitchen is mediated by a cupboard-with-serving-hatch. secondary_structures=['day_night_split'] (living/day south, service north). NOTE: kitchen<->living is a controlled_visual_connection on the EDGE (cupboard+hatch), not a hard forbidden pair - it is Klein's kitchen<->dining separation in built form.",
+    "hub_node": "n_living",
+    "expected_hub_degree_range": [
+      3,
+      5
+    ],
+    "required_chains": [
+      [
+        "n_gallery",
+        "n_living"
+      ],
+      [
+        "n_living",
+        "n_kitchen"
+      ],
+      [
+        "n_living",
+        "n_bedroom_parents"
+      ],
+      [
+        "n_bedroom_parents",
+        "n_kinderzimmer"
+      ],
+      [
+        "n_bedroom_parents",
+        "n_bath"
+      ]
+    ],
+    "forbidden_adjacencies": [
+      [
+        "n_kitchen",
+        "n_bedroom_parents"
+      ],
+      [
+        "n_kitchen",
+        "n_kinderzimmer"
+      ]
+    ],
+    "polarity_axes": [
+      {
+        "axis": "south_living_vs_north_service",
+        "axis_type": "day_night",
+        "positive_side": [
+          "n_living",
+          "n_loggia"
+        ],
+        "negative_side": [
+          "n_kitchen",
+          "n_bath",
+          "n_wc",
+          "n_gallery"
+        ],
+        "variable_side": [
+          "n_bedroom_parents",
+          "n_kinderzimmer"
+        ],
+        "orientation_labels": {
+          "positive_label": "SOUTH - living (day, opens to loggia)",
+          "negative_label": "NORTH - service + gallery access"
+        },
+        "note": "PRIMARY axis for the loggia type: blocks arrayed E-W so living opens SOUTH and service rooms + the access gallery sit NORTH (Bevilacqua p.311; LEUWO). axis_type day_night reused for the living(day)/service split. Bedrooms are on the night side (drawn east) and are off this S-N axis -> variable_side."
+      },
+      {
+        "axis": "public_to_private_gradient",
+        "axis_type": "public_private",
+        "positive_side": [
+          "n_gallery",
+          "n_living",
+          "n_loggia"
+        ],
+        "negative_side": [
+          "n_bedroom_parents",
+          "n_kinderzimmer",
+          "n_bath"
+        ],
+        "orientation_labels": {
+          "positive_label": "PUBLIC (entry / living)",
+          "negative_label": "PRIVATE (bedrooms / bath)"
+        },
+        "note": "Secondary axis, family-wide (brief s9): entry/gallery/Diele (public/semi_public) -> living (semi_public) -> bedrooms/bath (private)."
+      }
+    ],
+    "reference_plan": {
+      "figure": "Fig. 8 (type L, 41.72 m2 total) + Fig. 6 (related type IIB, per-room areas)",
+      "publication": "Bevilacqua 2011, Fig. 8 p.310 (total) and Fig. 6 (~p.306, IIB per-room)",
+      "project": "Gross-Siedlung Bad-Duerrenberg, 1929-31 (Klein, designer); LEUWO Museumswohnung at Thomas-Muentzer-Str. 6h",
+      "actual_area_m2": 41.72,
+      "estimated_dimensions_m": {
+        "width_ew_m": 6.5,
+        "depth_ns_m": 6.4,
+        "note": "Estimated from the 41.72 m2 total and a near-square footprint; not annotated in the source."
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "n_living",
+      "label": "wohnzimmer",
+      "function_category": "social",
+      "exterior_facing": "required",
+      "light_requirement": "high",
+      "privacy_tier": "semi_public",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular_proportioned",
+      "is_hub": true,
+      "is_entry": false,
+      "display_label": "Living",
+      "sun_orientation": "south",
+      "relative_position": {
+        "zone": "day",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "square",
+      "area_ratio": {
+        "min": 0.38,
+        "max": 0.43,
+        "note": "Living room = distributor; Fig. 6 IIB prints 16.94 m2 of 41.72 total.",
+        "evidence_quality": "estimated_from_plan",
+        "evidence_note": "16.94 m2 is the type-IIB value (Fig. 6); only the 41.72 m2 TOTAL is confirmed for as-built L.",
+        "transferred_from": "type_IIB_fig6"
+      },
+      "position_hint": "distributor_south_to_loggia"
+    },
+    {
+      "id": "n_bedroom_parents",
+      "label": "elternschlafzimmer",
+      "function_category": "private",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Parents",
+      "sun_orientation": "east",
+      "relative_position": {
+        "zone": "night",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "square",
+      "area_ratio": {
+        "min": 0.27,
+        "max": 0.32,
+        "note": "Parents' bed zone; Fig. 6 IIB '2 BEDS' = 12.28 m2.",
+        "evidence_quality": "estimated_from_plan",
+        "evidence_note": "12.28 m2 is the type-IIB value; not measured for as-built L.",
+        "transferred_from": "type_IIB_fig6"
+      },
+      "position_hint": "sleeping_zone_behind_sliding_partition"
+    },
+    {
+      "id": "n_kinderzimmer",
+      "label": "kinderzimmer",
+      "function_category": "private",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Children",
+      "sun_orientation": "east",
+      "relative_position": {
+        "zone": "night",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.12,
+        "max": 0.16,
+        "note": "Children's/2nd bed; Fig. 6 IIB '1 BED' = 5.82 m2.",
+        "evidence_quality": "estimated_from_plan",
+        "evidence_note": "5.82 m2 is the type-IIB value; not measured for as-built L.",
+        "transferred_from": "type_IIB_fig6"
+      },
+      "position_hint": "small_2nd_bed_in_sleeping_zone"
+    },
+    {
+      "id": "n_kitchen",
+      "label": "kueche",
+      "function_category": "service",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "semi_private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Kitchen",
+      "sun_orientation": "north",
+      "relative_position": {
+        "zone": "service",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.09,
+        "max": 0.12,
+        "note": "Square kitchen sized from motion studies (LEUWO); Fig. 6 IIB = 4.20 m2.",
+        "evidence_quality": "estimated_from_plan",
+        "evidence_note": "4.20 m2 is the type-IIB value; square plan confirmed for L by LEUWO.",
+        "transferred_from": "type_IIB_fig6"
+      },
+      "position_hint": "square_kitchen_north_service_strip"
+    },
+    {
+      "id": "n_bath",
+      "label": "bad",
+      "function_category": "wellness",
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Bath",
+      "sun_orientation": "north",
+      "relative_position": {
+        "zone": "wellness",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.05,
+        "max": 0.08,
+        "note": "Bath on the north service strip; area unrecoverable (~2-3 m2 est).",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "north_service_strip_2nd_door_from_bedroom"
+    },
+    {
+      "id": "n_wc",
+      "label": "wc",
+      "function_category": "service",
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "private",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "WC",
+      "sun_orientation": "north",
+      "relative_position": {
+        "zone": "service",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact",
+      "area_ratio": {
+        "min": 0.02,
+        "max": 0.04,
+        "note": "WC; area unrecoverable (~1-1.5 m2 est).",
+        "evidence_quality": "estimated_from_plan"
+      },
+      "position_hint": "north_service_strip"
+    },
+    {
+      "id": "n_loggia",
+      "label": "loggia",
+      "function_category": "outdoor",
+      "exterior_facing": "required",
+      "light_requirement": "high",
+      "privacy_tier": "semi_private",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "linear",
+      "is_hub": false,
+      "is_entry": false,
+      "display_label": "Loggia",
+      "sun_orientation": "south",
+      "relative_position": {
+        "zone": "day",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "wide",
+      "position_hint": "south_open_to_living",
+      "_note": "Outdoor loggia opening south off the living room; no apartment-area_ratio. Value not legible in Fig. 6."
+    },
+    {
+      "id": "n_gallery",
+      "label": "laubengang",
+      "function_category": "circulation",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "public",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "linear",
+      "is_hub": false,
+      "is_entry": true,
+      "display_label": "Access Gallery",
+      "sun_orientation": "north",
+      "relative_position": {
+        "zone": "transition",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "wide",
+      "position_hint": "shared_exterior_access_gallery_north",
+      "_note": "Shared exterior access gallery (Laubengang) along the north edge; the dwelling is ENTERED from it (is_entry). Common/exterior, no apartment-area_ratio. LEUWO."
+    }
+  ],
+  "edges": [
+    {
+      "source": "n_gallery",
+      "target": "n_living",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "above",
+      "rationale": "Entry from the north access gallery (Laubengang) directly into the day zone / living room (LEUWO; brief s6). secondary_text."
+    },
+    {
+      "source": "n_living",
+      "target": "n_kitchen",
+      "adjacency_type": "controlled_visual_connection",
+      "strength": "required",
+      "spatial_relation": "right-above",
+      "rationale": "Kitchen mediated from the living/dining by a cupboard room-divider WITH a serving hatch (Durchreiche), plus a glass door for child supervision - not an open wall (LEUWO + Fig. 6g). controlled_visual_connection captures the filtered link; through_circulation forbidden. This IS Klein's kitchen<->dining separation.",
+      "forbidden_adjacency_types": [
+        "through_circulation"
+      ]
+    },
+    {
+      "source": "n_living",
+      "target": "n_bedroom_parents",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "right-of",
+      "rationale": "Living and sleeping zone divided by a wide WOODEN SLIDING PARTITION (Schiebewand) that, when open, extends the living air-volume into the bedroom (Fig. 6a; LEUWO). Modelled as a doorway-grade controllable boundary; the open-merge is what Klein's 'living separated from bedrooms' forbids."
+    },
+    {
+      "source": "n_living",
+      "target": "n_loggia",
+      "adjacency_type": "controlled_visual_connection",
+      "strength": "preferred",
+      "spatial_relation": "below",
+      "rationale": "Glass/sliding doors open the living room south onto the loggia (Fig. 6c). secondary_text."
+    },
+    {
+      "source": "n_bedroom_parents",
+      "target": "n_kinderzimmer",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "right-of",
+      "rationale": "The two beds share one sleeping zone behind the sliding partition; the small children's bed adjoins the parents' room. INFERRED edge (the brief s15 L omits it) added so no room is unserved (Score criterion 20)."
+    },
+    {
+      "source": "n_bedroom_parents",
+      "target": "n_bath",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "above",
+      "rationale": "A second door connects the bedroom to the bath, with a built-in cupboard between them (LEUWO). secondary_text."
+    },
+    {
+      "source": "n_bath",
+      "target": "n_wc",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "right-of",
+      "rationale": "WC adjoins the bath on the north service strip. INFERRED (wellness/service cluster)."
+    }
+  ],
+  "geometric_hints": {
+    "hub_position": "center",
+    "entry_direction": "north",
+    "block_axis": "east_west",
+    "additional_hints": {
+      "frame_convention": "REAL solar frame (unlike Haussmann). y: south=living/loggia(0) -> north=service/gallery(1). x: west(0)->east(1). Loggia blocks arrayed E-W so the living opens south; the access gallery and service rooms sit north (Bevilacqua p.311).",
+      "germ_cell": "L is the family 'germ cell': the loggia logic is re-housed in a stair-access block (the C-series) by adding a Diele and a defined children's room.",
+      "special_connections": "kitchen<->living = cupboard+serving-hatch (Durchreiche); living<->sleeping = wooden sliding partition (Schiebewand); bedroom->bath = second door with a built-in cupboard."
+    }
+  },
+  "visualization": {
+    "layout_preference": "kamada_kawai",
+    "node_size_basis": "degree",
+    "edge_width_basis": "strength",
+    "highlight_hub": true
+  },
+  "layout_seed": {
+    "direction_convention": "x_east_y_north_origin_sw",
+    "confidence": "estimated_from_spatial_relations",
+    "_note": "Intent map. y=south(living/loggia) -> north(service/gallery). Required edges made to touch; the gallery is a north-edge exterior strip. Per-room areas (hence the visual sizes) are estimated_from_plan.",
+    "rooms": [
+      {
+        "id": "n_loggia",
+        "x_frac": 0.0,
+        "y_frac": 0.0,
+        "w_frac": 0.45,
+        "h_frac": 0.1,
+        "confidence": "estimated",
+        "_note": "South edge, off the living room (exterior)."
+      },
+      {
+        "id": "n_living",
+        "x_frac": 0.0,
+        "y_frac": 0.1,
+        "w_frac": 0.45,
+        "h_frac": 0.8,
+        "confidence": "estimated",
+        "_note": "West spine, S->N; the hub. Touches loggia (S), gallery (N), east rooms."
+      },
+      {
+        "id": "n_gallery",
+        "x_frac": 0.0,
+        "y_frac": 0.9,
+        "w_frac": 1.0,
+        "h_frac": 0.1,
+        "confidence": "arbitrary",
+        "_note": "North-edge exterior access gallery; touches living at N."
+      },
+      {
+        "id": "n_bedroom_parents",
+        "x_frac": 0.45,
+        "y_frac": 0.1,
+        "w_frac": 0.3,
+        "h_frac": 0.35,
+        "confidence": "estimated",
+        "_note": "SE sleeping zone; touches living E wall."
+      },
+      {
+        "id": "n_kinderzimmer",
+        "x_frac": 0.75,
+        "y_frac": 0.1,
+        "w_frac": 0.25,
+        "h_frac": 0.35,
+        "confidence": "estimated",
+        "_note": "Small 2nd bed E of parents (unified sleeping zone)."
+      },
+      {
+        "id": "n_bath",
+        "x_frac": 0.45,
+        "y_frac": 0.45,
+        "w_frac": 0.3,
+        "h_frac": 0.15,
+        "confidence": "estimated",
+        "_note": "Touches parents (below) and living (W)."
+      },
+      {
+        "id": "n_wc",
+        "x_frac": 0.75,
+        "y_frac": 0.45,
+        "w_frac": 0.25,
+        "h_frac": 0.15,
+        "confidence": "arbitrary",
+        "_note": "Wellness/service cluster, E of bath."
+      },
+      {
+        "id": "n_kitchen",
+        "x_frac": 0.45,
+        "y_frac": 0.6,
+        "w_frac": 0.55,
+        "h_frac": 0.3,
+        "confidence": "estimated",
+        "_note": "North service strip; touches living (W) and gallery (N)."
+      }
+    ]
+  },
+  "quality_metrics": [
+    {
+      "id": "qm_flurlose_wohnung",
+      "description": "Circulation minimised - no dark corridor; the living room is the distributor.",
+      "category": "circulation",
+      "expected_value": true,
+      "source_ref": "Lueder via Aureli; Bevilacqua p.311"
+    },
+    {
+      "id": "qm_kitchen_dining_separation",
+      "description": "Kitchen separated from dining (here via a cupboard with serving hatch).",
+      "category": "hygienic",
+      "expected_value": true,
+      "source_ref": "Klein 1928 via note 5 p.312; LEUWO"
+    },
+    {
+      "id": "qm_loggia_access_independent",
+      "description": "Access to the loggia is independent from the bedrooms (Score criterion 24).",
+      "category": "spatial_distribution",
+      "expected_value": true,
+      "source_ref": "Bevilacqua Fig. 3 p.302, criterion 24"
+    },
+    {
+      "id": "qm_south_living",
+      "description": "Living spaces open south to the loggia; service rooms face north.",
+      "category": "hygienic",
+      "expected_value": true,
+      "source_ref": "Bevilacqua p.311; LEUWO"
+    }
+  ],
+  "parametric_family": {
+    "family_id": "klein_bad_durrenberg_existenzminimum",
+    "position_in_family": {
+      "bed_count": 2.5,
+      "area_m2": 41.72
+    },
+    "related_graph_ids": [
+      "existenzminimum_c2_3.5beds_54m2_v05",
+      "existenzminimum_c9_4.5beds_60m2_v05",
+      "existenzminimum_c7_4.5beds_70m2_v05",
+      "existenzminimum_c13_5.5beds_75m2_v05",
+      "existenzminimum_c16_84m2_v05",
+      "existenzminimum_e1_4.5beds_68m2_v05",
+      "existenzminimum_e2_5.5beds_v05"
+    ]
+  },
+  "field_evidence": [
+    {
+      "field": "family_dna_day_night_split",
+      "tag": "secondary_text",
+      "note": "Two-zone day/night plan, minimised circulation ('flurlose Wohnung' - the corridor replaced by a bright living-room/Diele). Bevilacqua 2011 p.311; Lueder via Aureli."
+    },
+    {
+      "field": "forbidden_separations",
+      "tag": "primary_text",
+      "note": "Klein 1928 separations (parents<->children; living<->bedrooms; kitchen<->dining) via Bevilacqua note 5, p.312. Reading (brief s8): acoustic/visual separation + no through-route; a (sliding) door is permitted, an open merge is not."
+    },
+    {
+      "field": "orientation_logic",
+      "tag": "secondary_text",
+      "note": "Bevilacqua p.311: apartment blocks arrayed N-S -> day rooms west / night rooms east; loggia types arrayed E-W -> living south / service north."
+    },
+    {
+      "field": "total_area_fig8",
+      "tag": "secondary_text",
+      "note": "Per-type TOTAL area printed in Fig. 8 (p.310). Only L=41.72 m2 is independently corroborated (LEUWO museum apartment). Totals for C2/C7/C9/C13/C16/E1 likely originate in Ebisawa 2018 or Baffa Rivolta & Rossari 1975 - verify."
+    },
+    {
+      "field": "per_room_areas",
+      "tag": "estimated_from_plan",
+      "note": "Only Fig. 6 (loggia type IIB: living 16.94 / parents 12.28 / child 5.82 / kitchen 4.20 m2) prints per-room areas. ALL other per-room areas (and the area_ratio fractions derived here) are estimated_from_plan or unrecoverable (brief s5, s14)."
+    },
+    {
+      "field": "hub_device",
+      "tag": "estimated_from_plan",
+      "note": "Hub varies by type: room_hub (living) in L; corridor_hub (Diele n_hall) in the C-series; n_hall(ground)+n_landing(upper) in E1/E2. C-series 'two apartments per landing' is secondary_text (Atlas of Interiors/Polimi after Bevilacqua); the rest is estimated_from_plan."
+    },
+    {
+      "field": "layout_seed",
+      "tag": "estimated_from_plan",
+      "note": "Coarse spatial-intent map rebuilt into [0,1] fractions from the Fig. 8 plan drawings; NOT a validated tiling (brief s14.8)."
+    },
+    {
+      "field": "L_area_independently_corroborated",
+      "tag": "secondary_text",
+      "note": "L total 41.72 m2 matches the LEUWO 'Museumswohnung' at Thomas-Muentzer-Str. 6h ('der kleinste Wohnungstyp')."
+    },
+    {
+      "field": "L_special_connections",
+      "tag": "secondary_text",
+      "note": "Cupboard-with-serving-hatch (kitchen<->living) and wooden sliding partition (living<->sleeping) and 2nd bedroom->bath door: LEUWO + Atlas of Interiors, corroborating Fig. 6."
+    },
+    {
+      "field": "type_IIB_vs_type_L",
+      "tag": "estimated_from_plan",
+      "note": "Fig. 6 analyses Klein's 1931 published 'type IIB' loggia plan, closely related to but NOT identical with as-built L. Printed per-room areas belong to IIB; the 41.72 m2 total belongs to L (brief s14.9)."
+    }
+  ],
+  "extraction_notes": "Type L (loggia/Laubenganghaus), the smallest and best-documented family member and the only room_hub. ENUM MAPPINGS: brief privacy 'service' -> 'semi_private' (kitchen); brief connection 'cupboard with serving hatch' and 'glass door' -> adjacency_type controlled_visual_connection; 'sliding door (Schiebewand)' -> doorway (a controllable wide door; the open-merge is captured by it being Klein's living<->bedroom separation). INFERRED edges added for connectivity (no unserved rooms): bedroom_parents->kinderzimmer, bath->wc. Per-room areas transferred from Fig. 6 type IIB (transferred_from='type_IIB_fig6'); only the 41.72 m2 total is confirmed for as-built L. human_reviewed:false - verify L against Fig. 6/8, Baffa Rivolta & Rossari 1975 and the LEUWO museum apartment."
+}

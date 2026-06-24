@@ -20,11 +20,28 @@ marked with NOTE):
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
-# ── Inject the three pipeline roots into sys.path ────────────────────────────
-_REPO_ROOT = Path(__file__).resolve().parents[2]   # .../code
+# ── Locate the pipeline roots (CLAUDE / CLAUDE_V2 / CLAUDE_V3) ────────────────
+# Two layouts are supported so the app runs both inside the full thesis tree AND
+# as a standalone clone of APP/:
+#   • dev tree   → the live packages sit one level above APP/ (….../code)
+#   • clone      → a self-contained copy is vendored at APP/backend/vendor/
+# Prefer the live tree when present (so ongoing edits to CLAUDE_V3 are picked up);
+# otherwise use the vendored copy. APP_VENDOR_ONLY=1 forces the vendored copy —
+# used to verify the standalone clone is complete.
+_HERE   = Path(__file__).resolve().parent       # .../APP/backend
+_VENDOR = _HERE / "vendor"
+_LEGACY = _HERE.parents[1]                       # parent of APP/ (the 'code' tree in dev)
+
+if os.getenv("APP_VENDOR_ONLY") == "1":
+    _REPO_ROOT = _VENDOR
+elif (_LEGACY / "CLAUDE_V3" / "pipeline").is_dir():
+    _REPO_ROOT = _LEGACY
+else:
+    _REPO_ROOT = _VENDOR
 
 # Insert in reverse priority order so highest-priority ends up at index 0.
 # CLAUDE_V3 must come first (its `pipeline` package shadows CLAUDE/pipeline).

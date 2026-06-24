@@ -1,0 +1,1282 @@
+{
+  "graph_id": "haussmannian_apartment_bourgeois_etage_noble_v05",
+  "typology": "haussmannian",
+  "sub_variant": "bourgeois_etage_noble",
+  "floor_scope": "single_floor",
+  "provenance_status": "confirmed",
+  "source": {
+    "author": "François Loyer (nominal canonical source); synthesis after Eleb-Vidal & Debarre-Blanchard, Pinon, Boutté, APUR",
+    "work": "Paris XIXe siècle: l'immeuble et la rue (Hazan, 1987). Working extraction drawn from the secondary-source synthesis in Reports/Haussmanian_Apartment_Brief.md, whose strongest VERIFIED scholarly anchor is Eleb-Vidal & Debarre-Blanchard, 'L'espace domestique' (Architecture & Behavior 3/2, 1987, pp.124-125), plus APUR 'Règlement et tissus urbains à Paris' (1973) for regulations.",
+    "year": 1987,
+    "pages": "NOT VERIFIED at page level. NO page-accurate Loyer 1987 citation was retrievable (see brief §10). All Loyer 1987 page references are flagged llm_assisted_with_uncertainty. Verified page anchors used instead: Eleb-Vidal & Debarre 1987 pp.124-125 (enfilade + service-circuit logic); APUR 1973 (2.60 m min storey height, 1859/1884 gabarit).",
+    "extraction_method": "llm_assisted",
+    "extractor_model": "Claude Opus 4.8 (transcribed from the LLM-assisted research brief Reports/Haussmanian_Apartment_Brief.md)",
+    "human_reviewed": false,
+    "review_notes": "V5 migration of the first-pass v4 extraction. All architectural content (nodes, edges, area_ratios, chains, polarity sides, layout_seed, quality_metrics) preserved byte-identical from haussmannian_etage_noble_v4.json. V5 container changes only: topology_class 'mixed' -> 'corridor_hub' (V5 adds corridor_hub to the vocabulary, so the V4 force-mapping is no longer needed; the composite nature is carried by secondary_structures); secondary_hub_node, preferred_chains, subsidiary_chains, polarity_axes[].variable_side are now FORMAL V5 fields (were undeclared custom fields in v4); the top-level evidence_quality{} map became the structured field_evidence[]; added floor_scope='single_floor', provenance_status='confirmed', secondary_structures and topology_summary. STILL human_reviewed:false — must be checked against the physical Loyer 1987 volume before entering the RAG. Honesty caveats from the brief (no page-accurate Loyer citation; area_ratios estimated_from_typology; bedroom rue/cour placement variable) are unchanged."
+  },
+  "applicability_envelope": {
+    "area_m2": {
+      "min": 150,
+      "max": 300
+    },
+    "aspect_ratio": {
+      "min": 1.2,
+      "max": 2.2,
+      "note": "Footprint elongated along the street façade relative to its depth. Pinon (Atlas du Paris haussmannien, 2002, paraphrased): a developed façade of at least ~15 m is needed to lodge three reception rooms in enfilade. Boutté (Pavillon de l'Arsenal, 2017-2022): building depth 7-13 m. Frontage (~15 m+) / depth (~7-13 m) gives ratios roughly 1.2-2.2. Corner and through units vary widely. evidence_quality: secondary_text (Pinon, Boutté), aspect-ratio bounds inferred."
+    },
+    "footprint_shape": [
+      "rectangle",
+      "shallow_L",
+      "deep_L"
+    ],
+    "floor_position": [
+      "intermediate"
+    ],
+    "building_height_floors": {
+      "min": 5,
+      "max": 7,
+      "note": "Six storeys is the norm under the 1859 regulation (rez-de-chaussée + entresol + 2e-4e + 5e + 6e comble). The étage noble itself is the 2e (occasionally 3e). evidence_quality: secondary_text (APUR 1973; Loyer-era typology synthesis)."
+    },
+    "bed_count": {
+      "min": 2,
+      "max": 5,
+      "note": "Unlike Klein's Existenzminimum (dimensioned BY bed count), the Haussmannian plan is dimensioned by the REPRESENTATIONAL reception suite; bedroom count is secondary and variable. Range is an estimate_from_typology for the canonical 150-300 m² étage noble apartment."
+    },
+    "era": "1850s-1880s (mature Second Empire / early Third Republic). Early Haussmann (1853-1865) retains 18th-c. distributive fluidity (salle à manger position unstable); post-1884 arc-de-cercle gabarit enables a richer 6e étage. This entry models the MATURE canonical case.",
+    "region": "Paris, France — immeuble de rapport on a deep narrow parcel wrapping an interior cour."
+  },
+  "topology_signature": {
+    "topology_class": "corridor_hub",
+    "secondary_structures": [
+      "enfilade",
+      "parallel_service_spine"
+    ],
+    "topology_summary": "The canonical Haussmannian etage-noble apartment is primarily a corridor_hub: the couloir running from the antichambre toward the rear is the topological hub (hub_node n_couloir), with the antichambre as a secondary reception-filter hub (secondary_hub_node n_antichambre). Two structures are overlaid (secondary_structures): an enfilade of reception rooms aligned by double doors along the rue facade, and a parallel_service_spine (office -> cuisine -> escalier de service) hanging off the couloir on the cour side so servants reach the kitchen and the back of the bedrooms without crossing the reception rooms. In V4 this composite had to be force-mapped to the placeholder topology_class 'mixed'; V5 adds corridor_hub to the vocabulary and carries the composition in secondary_structures, so no force-mapping is needed.",
+    "hub_node": "n_couloir",
+    "secondary_hub_node": "n_antichambre",
+    "expected_hub_degree_range": [
+      4,
+      8
+    ],
+    "required_chains": [
+      [
+        "n_escalier_honneur_common",
+        "n_vestibule",
+        "n_antichambre",
+        "n_couloir"
+      ],
+      [
+        "n_antichambre",
+        "n_grand_salon"
+      ],
+      [
+        "n_grand_salon",
+        "n_salle_a_manger"
+      ],
+      [
+        "n_salle_a_manger",
+        "n_office",
+        "n_cuisine"
+      ],
+      [
+        "n_cuisine",
+        "n_escalier_service_common"
+      ],
+      [
+        "n_couloir",
+        "n_chambre_maitre",
+        "n_cabinet_toilette"
+      ],
+      [
+        "n_couloir",
+        "n_chambre_enfants"
+      ]
+    ],
+    "preferred_chains": [
+      [
+        "n_grand_salon",
+        "n_petit_salon",
+        "n_salle_a_manger"
+      ],
+      [
+        "n_couloir",
+        "n_service_corridor",
+        "n_cuisine"
+      ],
+      [
+        "n_grand_salon",
+        "n_balcon_rue"
+      ],
+      [
+        "n_antichambre",
+        "n_fumoir_bureau"
+      ]
+    ],
+    "subsidiary_chains": [
+      {
+        "name": "service_circuit",
+        "anchor": "n_couloir",
+        "anchor_via": "n_office",
+        "chain": [
+          "n_couloir",
+          "n_office",
+          "n_cuisine",
+          "n_escalier_service_common"
+        ],
+        "parallel_to": "noble_circuit",
+        "notes": "The single most distinctive Haussmannian feature (brief §7). Hangs off the main couloir hub at the office/cuisine junction and runs along the cour side parallel to the noble couloir, terminating at the escalier de service (which links vertically to the chambres de bonne on the 6e — a separate unit, intentionally NOT modelled as a node here). A secondary branch n_service_corridor -> n_chambre_enfants carries the back-of-bedroom service door. evidence_quality: secondary_text for the office pivot and stair separation; estimated_from_typology for the exact corridor branching."
+      }
+    ],
+    "forbidden_adjacencies": [
+      [
+        "n_cuisine",
+        "n_grand_salon"
+      ],
+      [
+        "n_cuisine",
+        "n_antichambre"
+      ],
+      [
+        "n_escalier_service_common",
+        "n_vestibule"
+      ],
+      [
+        "n_escalier_service_common",
+        "n_escalier_honneur_common"
+      ],
+      [
+        "n_wc",
+        "n_salle_a_manger"
+      ],
+      [
+        "n_wc",
+        "n_grand_salon"
+      ],
+      [
+        "n_chambre_domestique",
+        "n_grand_salon"
+      ]
+    ],
+    "polarity_axes": [
+      {
+        "axis": "street_vs_courtyard",
+        "axis_type": "street_courtyard",
+        "positive_side": [
+          "n_grand_salon",
+          "n_petit_salon",
+          "n_salle_a_manger",
+          "n_balcon_rue",
+          "n_fumoir_bureau"
+        ],
+        "negative_side": [
+          "n_cuisine",
+          "n_office",
+          "n_garde_manger",
+          "n_lingerie",
+          "n_cabinet_toilette",
+          "n_wc",
+          "n_chambre_domestique",
+          "n_escalier_service_common",
+          "n_service_corridor"
+        ],
+        "variable_side": [
+          "n_chambre_maitre",
+          "n_chambre_enfants"
+        ],
+        "orientation_labels": {
+          "positive_label": "RUE · street / boulevard (reception)",
+          "negative_label": "COUR · courtyard / courette (service)"
+        },
+        "note": "PRIMARY axis and the single most reliable spatial invariant (brief §6, §3; Pinon). Reception rooms + balcon face the rue; service + wellness rooms + service stair face the cour. Bedrooms are genuinely variable (variable_side): master often rue, children often cour, but configurations differ — modelled as a bias, not a hard constraint. variable_side is a custom field (not in the v4 schema) added to preserve this honesty; v4 only formally defines positive_side/negative_side."
+      },
+      {
+        "axis": "noble_vs_service",
+        "axis_type": "public_private",
+        "positive_side": [
+          "n_vestibule",
+          "n_antichambre",
+          "n_grand_salon",
+          "n_petit_salon",
+          "n_salle_a_manger",
+          "n_fumoir_bureau",
+          "n_escalier_honneur_common"
+        ],
+        "negative_side": [
+          "n_office",
+          "n_cuisine",
+          "n_garde_manger",
+          "n_lingerie",
+          "n_chambre_domestique",
+          "n_escalier_service_common",
+          "n_service_corridor"
+        ],
+        "variable_side": [
+          "n_chambre_maitre",
+          "n_chambre_enfants",
+          "n_cabinet_toilette"
+        ],
+        "orientation_labels": {
+          "positive_label": "NOBLE · réception circuit",
+          "negative_label": "SERVICE · domestique circuit"
+        },
+        "note": "SECONDARY axis. The brief names this axis_type 'social_circuit', which is NOT a v4 enum value; mapped to 'public_private' (the noble circuit is the public/representational one, the service circuit is the hidden back-of-house). Correlated with but not identical to street_vs_courtyard — bedrooms and the cabinet de toilette sit between the two. Verified anchor: Eleb-Vidal & Debarre 1987 pp.124-125 ('dégagements et escaliers... destinés à offrir des trajets différents aux maîtres, aux domestiques et aux visiteurs')."
+      },
+      {
+        "axis": "entry_to_far_end",
+        "axis_type": "other",
+        "positive_side": [
+          "n_vestibule",
+          "n_antichambre",
+          "n_grand_salon",
+          "n_escalier_honneur_common"
+        ],
+        "negative_side": [
+          "n_cuisine",
+          "n_office",
+          "n_chambre_domestique",
+          "n_escalier_service_common"
+        ],
+        "orientation_labels": {
+          "positive_label": "ENTRÉE · near the grand stair",
+          "negative_label": "FOND · far end (service / private)"
+        },
+        "note": "TERTIARY axis — a public->private->service gradient ALONG the couloir from the antichambre toward the rear (brief §6). The brief names this 'corridor_depth_gradient' (not a v4 enum value); mapped to axis_type 'other'. This axis defines the +y (above/below) direction of the spatial_relation frame: 'above' = further from entry along the corridor, 'below' = closer to entry."
+      }
+    ],
+    "reference_plan": {
+      "figure": "No single measured plan. Composite/typological reference — the brief (§10) could not retrieve a page-accurate Loyer 1987 plate. Built on the typological description in Eleb-Vidal & Debarre 1987 (pp.124-125) and Eleb & Debarre, L'invention de l'habitation moderne, Paris 1880-1914 (Hazan/AAM 1995).",
+      "publication": "Loyer 1987 (UNVERIFIED at page level — llm_assisted_with_uncertainty); Eleb-Vidal & Debarre, Architecture & Behavior 3/2, 1987, pp.124-125 (VERIFIED secondary anchor).",
+      "project": "Canonical Paris bourgeois immeuble de rapport, étage noble — a composite type, not a single named building. Lepoutre (Revue française de sociologie 51/2, 2010, pp.321-358) describes a representative immeuble with two apartments per floor (98 m² and 115 m²).",
+      "estimated_dimensions_m": {
+        "width_ew_m": 10,
+        "depth_ns_m": 15,
+        "note": "FRAME MAPPING (see extraction_notes): the v4 dimension fields are labelled E-W / N-S after Klein's compass-fixed C2, but the Haussmannian street orientation is ARBITRARY. Here width_ew_m is mapped to the rue<->cour depth (Boutté: 7-13 m building depth, ~10 m typical) and depth_ns_m to the façade-length / corridor-length (Pinon: >=15 m frontage to fit a 3-room enfilade). These are attributable estimates, not measured averages."
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "n_vestibule",
+      "label": "vestibule",
+      "function_category": "transition",
+      "area_ratio": {
+        "min": 0.03,
+        "max": 0.05,
+        "note": "Small entry transition off the grand-stair landing. Brief §2.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "semi_public",
+      "position_hint": "off_grand_stair_landing",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "display_label": "Vestibule",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "transition",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "compact"
+    },
+    {
+      "id": "n_antichambre",
+      "label": "antichambre",
+      "function_category": "transition",
+      "area_ratio": {
+        "min": 0.05,
+        "max": 0.08,
+        "note": "Antechamber / galerie d'entrée — social filter and reception-cluster anchor (secondary hub). Brief §2, §3.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "either",
+      "light_requirement": "medium",
+      "privacy_tier": "semi_public",
+      "position_hint": "reception_filter_secondary_hub",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular",
+      "is_hub": true,
+      "display_label": "Antichambre",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "transition",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "wide"
+    },
+    {
+      "id": "n_couloir",
+      "label": "couloir",
+      "function_category": "circulation",
+      "area_ratio": {
+        "min": 0.06,
+        "max": 0.1,
+        "note": "Branching-spine corridor; the primary topological hub. Brief §2, §3.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "semi_private",
+      "position_hint": "spine_from_antichambre_to_rear",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "linear",
+      "is_hub": true,
+      "display_label": "Couloir",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "transition",
+        "position_in_zone": "center"
+      },
+      "aspect_ratio_preference": "tall"
+    },
+    {
+      "id": "n_grand_salon",
+      "label": "grand_salon",
+      "function_category": "social",
+      "area_ratio": {
+        "min": 0.12,
+        "max": 0.18,
+        "note": "Principal reception room; head of the enfilade. Brief §2. Reception suite (grand + petit salon + salle à manger) totals ~30-40% of apartment area (brief §8).",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "required",
+      "light_requirement": "high",
+      "privacy_tier": "public",
+      "position_hint": "rue_front_enfilade_head",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular_proportioned",
+      "is_hub": false,
+      "display_label": "Grand Salon",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "day",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "wide"
+    },
+    {
+      "id": "n_petit_salon",
+      "label": "petit_salon",
+      "function_category": "social",
+      "area_ratio": {
+        "min": 0.06,
+        "max": 0.1,
+        "note": "Second drawing room; enfilade member. Brief §2.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "required",
+      "light_requirement": "high",
+      "privacy_tier": "public",
+      "position_hint": "rue_enfilade",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "display_label": "Petit Salon",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "day",
+        "position_in_zone": "center"
+      },
+      "aspect_ratio_preference": "wide"
+    },
+    {
+      "id": "n_salle_a_manger",
+      "label": "salle_a_manger",
+      "function_category": "social",
+      "area_ratio": {
+        "min": 0.1,
+        "max": 0.14,
+        "note": "Dining room — enfilade member AND the pivot to the service circuit via the office. Brief §2, §7. Position historically unstable (near cuisine in early Haussmann; in the reception enfilade in mature plans).",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "preferred",
+      "light_requirement": "medium",
+      "privacy_tier": "semi_public",
+      "position_hint": "rue_enfilade_tail_adjacent_to_office",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular_proportioned",
+      "is_hub": false,
+      "display_label": "Salle à Manger",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "day",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "wide"
+    },
+    {
+      "id": "n_fumoir_bureau",
+      "label": "fumoir_bureau",
+      "function_category": "social",
+      "area_ratio": {
+        "min": 0.04,
+        "max": 0.08,
+        "note": "Smoking room / library / study — optional reception-private hybrid. Brief §2.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "either",
+      "light_requirement": "medium",
+      "privacy_tier": "semi_private",
+      "position_hint": "off_antichambre_rue_or_cour",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "display_label": "Fumoir / Bureau",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "day",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "square"
+    },
+    {
+      "id": "n_chambre_maitre",
+      "label": "chambre_maitre",
+      "function_category": "private",
+      "area_ratio": {
+        "min": 0.08,
+        "max": 0.12,
+        "note": "Master bedroom. rue/cour placement VARIABLE (often rue). Brief §2, §10.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "private",
+      "position_hint": "off_couloir_rear_variable_polarity",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "display_label": "Chambre du Maître",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "night",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "square"
+    },
+    {
+      "id": "n_chambre_enfants",
+      "label": "chambre_enfants",
+      "function_category": "private",
+      "area_ratio": {
+        "min": 0.06,
+        "max": 0.1,
+        "note": "Children's / secondary bedroom(s); ~6-10% each. Often cour or courette return. Brief §2.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "private",
+      "position_hint": "off_couloir_variable_polarity",
+      "multiplicity": {
+        "min": 1,
+        "max": 3
+      },
+      "is_optional": false,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "display_label": "Chambres (enfants)",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "night",
+        "position_in_zone": "center"
+      },
+      "aspect_ratio_preference": "square"
+    },
+    {
+      "id": "n_cabinet_toilette",
+      "label": "cabinet_toilette",
+      "function_category": "wellness",
+      "area_ratio": {
+        "min": 0.02,
+        "max": 0.04,
+        "note": "Dressing/washing room (pre-modern bathroom), cour side, adjacent to the master bedroom. Brief §2.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "preferred",
+      "light_requirement": "low",
+      "privacy_tier": "private",
+      "position_hint": "cour_side_adjacent_to_chambre_maitre",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "display_label": "Cabinet de Toilette",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "wellness",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact"
+    },
+    {
+      "id": "n_wc",
+      "label": "wc",
+      "function_category": "wellness",
+      "area_ratio": {
+        "min": 0.01,
+        "max": 0.02,
+        "note": "Water closet (cabinet à l'anglaise), ~1%. cour/wellness cluster. Brief §2.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "private",
+      "position_hint": "wellness_cluster_cour_side",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "display_label": "WC",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "wellness",
+        "position_in_zone": "center"
+      },
+      "aspect_ratio_preference": "compact"
+    },
+    {
+      "id": "n_office",
+      "label": "office",
+      "function_category": "service",
+      "area_ratio": {
+        "min": 0.02,
+        "max": 0.04,
+        "note": "Butler's pantry — the PIVOT of the service circuit: connects cuisine (service) to salle à manger (noble) via a service-grade door / passe-plat. Brief §7.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "either",
+      "light_requirement": "low",
+      "privacy_tier": "semi_private",
+      "position_hint": "pivot_between_salle_a_manger_and_cuisine",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "display_label": "Office",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "service",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact"
+    },
+    {
+      "id": "n_cuisine",
+      "label": "cuisine",
+      "function_category": "service",
+      "area_ratio": {
+        "min": 0.04,
+        "max": 0.07,
+        "note": "Kitchen on the cour side, by the service door/stair. Service zone (cuisine+office+garde-manger+lingerie+chambre domestique) totals ~10-15% (brief §8).",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "semi_private",
+      "position_hint": "cour_side_by_service_stair",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "rectangular",
+      "is_hub": false,
+      "display_label": "Cuisine",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "service",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact"
+    },
+    {
+      "id": "n_garde_manger",
+      "label": "garde_manger",
+      "function_category": "service",
+      "area_ratio": {
+        "min": 0.01,
+        "max": 0.02,
+        "note": "Larder adjoining the kitchen, cour/courette side. Brief §2.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "private",
+      "position_hint": "adjacent_to_cuisine",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "display_label": "Garde-manger",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "service",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact"
+    },
+    {
+      "id": "n_lingerie",
+      "label": "lingerie",
+      "function_category": "service",
+      "area_ratio": {
+        "min": 0.01,
+        "max": 0.02,
+        "note": "Linen room, service annex on the cour side. Brief §2.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "private",
+      "position_hint": "service_annex_cour_side",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "display_label": "Lingerie",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "service",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact"
+    },
+    {
+      "id": "n_chambre_domestique",
+      "label": "chambre_domestique",
+      "function_category": "service",
+      "area_ratio": {
+        "min": 0.02,
+        "max": 0.04,
+        "note": "In-apartment live-in servant's room (when present), cour side. Distinct from the chambres de bonne on the 6e. Brief §2.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "preferred",
+      "light_requirement": "medium",
+      "privacy_tier": "private",
+      "position_hint": "cour_side_service_cluster",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "display_label": "Chambre de Domestique",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "night",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "compact"
+    },
+    {
+      "id": "n_escalier_honneur_common",
+      "label": "escalier_honneur_common",
+      "function_category": "circulation",
+      "exterior_facing": "required",
+      "light_requirement": "medium",
+      "privacy_tier": "semi_public",
+      "position_hint": "parties_communes_street_side_lit_from_cour",
+      "multiplicity": 1,
+      "is_optional": false,
+      "shape_preference": "compact",
+      "is_hub": false,
+      "display_label": "Escalier d'Honneur",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "transition",
+        "position_in_zone": "south"
+      },
+      "aspect_ratio_preference": "compact",
+      "_note": "Common parts (parties communes) — OUTSIDE the apartment. No area_ratio (not part of the apartment area budget). Included as a node because the apartment door opens onto its landing and it anchors the noble/entry pole.",
+      "is_entry": true
+    },
+    {
+      "id": "n_escalier_service_common",
+      "label": "escalier_service_common",
+      "function_category": "circulation",
+      "exterior_facing": "preferred",
+      "light_requirement": "low",
+      "privacy_tier": "semi_private",
+      "position_hint": "parties_communes_cour_side_opposite_to_honneur",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "linear",
+      "is_hub": false,
+      "display_label": "Escalier de Service",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "service",
+        "position_in_zone": "north"
+      },
+      "aspect_ratio_preference": "tall",
+      "_note": "Common parts — OUTSIDE the apartment; no area_ratio. Narrow, steep, cour side. Links vertically to the chambres de bonne on the 6e. is_optional:true because 3rd-class immeubles lack a service stair (see extraction_notes variant note). Must sit on the OPPOSITE side from the escalier d'honneur (forbidden adjacency)."
+    },
+    {
+      "id": "n_balcon_rue",
+      "label": "balcon_rue",
+      "function_category": "outdoor",
+      "exterior_facing": "required",
+      "light_requirement": "high",
+      "privacy_tier": "semi_public",
+      "position_hint": "balcon_filant_on_rue_facade",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "linear",
+      "is_hub": false,
+      "display_label": "Balcon",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "any",
+        "position_in_zone": "outer"
+      },
+      "aspect_ratio_preference": "tall",
+      "_note": "Exterior — the balcon filant runs along the rue façade; no apartment-area_ratio. Present at the 2e étage noble and the 5e (second balcon filant for façade symmetry); absent on other floors. The Circulaire Haussmann of 21 Sept 1855 aligns balcons across the îlot."
+    },
+    {
+      "id": "n_service_corridor",
+      "label": "service_corridor",
+      "function_category": "circulation",
+      "area_ratio": {
+        "min": 0.02,
+        "max": 0.04,
+        "note": "Couloir de service / dégagement — a narrow corridor parallel to the main couloir on the cour side; collapses into the main couloir in smaller apartments. Brief §7.",
+        "evidence_quality": "estimated_from_typology"
+      },
+      "exterior_facing": "no",
+      "light_requirement": "low",
+      "privacy_tier": "semi_private",
+      "position_hint": "cour_side_parallel_to_main_couloir",
+      "multiplicity": 1,
+      "is_optional": true,
+      "shape_preference": "linear",
+      "is_hub": false,
+      "display_label": "Couloir de Service",
+      "sun_orientation": "any",
+      "relative_position": {
+        "zone": "service",
+        "position_in_zone": "center"
+      },
+      "aspect_ratio_preference": "tall"
+    }
+  ],
+  "edges": [
+    {
+      "source": "n_escalier_honneur_common",
+      "target": "n_vestibule",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "left-of",
+      "rationale": "The apartment door opens from the grand-stair landing (parties communes) directly into the vestibule. The escalier d'honneur is outside the apartment, on the entry/noble pole. evidence_quality: secondary_text (universal)."
+    },
+    {
+      "source": "n_vestibule",
+      "target": "n_antichambre",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "above",
+      "rationale": "Direct entry sequence: vestibule -> antichambre, moving inward from the entry. evidence_quality: secondary_text (Eleb-Vidal & Debarre 1987, p.124)."
+    },
+    {
+      "source": "n_antichambre",
+      "target": "n_couloir",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "above",
+      "rationale": "The antichambre (reception filter / secondary hub) opens onto the couloir (primary circulation hub) running toward the rear. evidence_quality: estimated_from_typology (the antichambre-vs-couloir hub split is the brief's modelling choice; Loyer's own convention is llm_assisted_with_uncertainty — see brief §10c)."
+    },
+    {
+      "source": "n_antichambre",
+      "target": "n_grand_salon",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "left-of",
+      "rationale": "Social entry from the antichambre into the principal reception room through a double door, toward the rue. evidence_quality: secondary_text (Eleb-Vidal & Debarre 1987, p.124)."
+    },
+    {
+      "source": "n_grand_salon",
+      "target": "n_petit_salon",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "above",
+      "rationale": "Enfilade opening — aligned double doors along the rue façade create a continuous visual perspective (the 'principale enfilade... destinée à montrer au visiteur la richesse de l'habitant'). evidence_quality: secondary_text (Eleb-Vidal & Debarre 1987, pp.124-125, VERIFIED quote)."
+    },
+    {
+      "source": "n_grand_salon",
+      "target": "n_salle_a_manger",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "above",
+      "rationale": "Enfilade opening; the salle à manger is part of the reception sequence along the rue (in mature plans). evidence_quality: secondary_text (Eleb-Vidal & Debarre 1987)."
+    },
+    {
+      "source": "n_petit_salon",
+      "target": "n_salle_a_manger",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "above",
+      "rationale": "Enfilade continuation when the petit salon is present. evidence_quality: secondary_text."
+    },
+    {
+      "source": "n_salle_a_manger",
+      "target": "n_office",
+      "adjacency_type": "doorway",
+      "forbidden_adjacency_types": [
+        "through_circulation"
+      ],
+      "strength": "required",
+      "spatial_relation": "right-of",
+      "rationale": "Service-grade door / passe-plat between the dining room and the office (butler's pantry) on the cour side — food passes without servants crossing the reception enfilade. through_circulation is forbidden (the office must not become a thoroughfare into the noble zone). evidence_quality: secondary_text (Eleb-Debarre 1995 keyword index)."
+    },
+    {
+      "source": "n_office",
+      "target": "n_cuisine",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "right-above",
+      "rationale": "Service chain: office (pantry) <-> cuisine, both on the cour side. evidence_quality: secondary_text."
+    },
+    {
+      "source": "n_cuisine",
+      "target": "n_escalier_service_common",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "right-of",
+      "rationale": "Service door from the kitchen onto the escalier de service landing (cour side); servants and deliveries enter/leave here, never via the grand stair. evidence_quality: secondary_text (popular synthesis of Loyer; the exact Loyer page is llm_assisted_with_uncertainty)."
+    },
+    {
+      "source": "n_couloir",
+      "target": "n_chambre_maitre",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "left-above",
+      "rationale": "The master bedroom branches off the couloir toward the rear; rue-vs-cour placement is variable (often rue, hence left). evidence_quality: estimated_from_typology."
+    },
+    {
+      "source": "n_couloir",
+      "target": "n_chambre_enfants",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "above",
+      "rationale": "Children's bedroom(s) branch off the couloir. evidence_quality: estimated_from_typology."
+    },
+    {
+      "source": "n_chambre_maitre",
+      "target": "n_cabinet_toilette",
+      "adjacency_type": "doorway",
+      "strength": "required",
+      "spatial_relation": "right-of",
+      "rationale": "Cabinet de toilette adjacent to the master bedroom, toward the cour for light and plumbing. evidence_quality: secondary_text (Eleb-Debarre 1995)."
+    },
+    {
+      "source": "n_cabinet_toilette",
+      "target": "n_wc",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "adjacent",
+      "rationale": "Wellness cluster: cabinet de toilette near the WC on the cour side. evidence_quality: estimated_from_typology."
+    },
+    {
+      "source": "n_couloir",
+      "target": "n_cuisine",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "right-above",
+      "rationale": "Back access from the couloir to the kitchen via a service dégagement (collapses into the main couloir in smaller apartments). evidence_quality: secondary_text."
+    },
+    {
+      "source": "n_couloir",
+      "target": "n_service_corridor",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "right-of",
+      "rationale": "In larger apartments a parallel service corridor (couloir de service) branches off the main couloir on the cour side. evidence_quality: estimated_from_typology."
+    },
+    {
+      "source": "n_service_corridor",
+      "target": "n_cuisine",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "right-above",
+      "rationale": "The service corridor feeds the kitchen cluster. evidence_quality: estimated_from_typology."
+    },
+    {
+      "source": "n_service_corridor",
+      "target": "n_chambre_enfants",
+      "adjacency_type": "doorway",
+      "strength": "optional",
+      "spatial_relation": "left-of",
+      "rationale": "Secondary 'service door' lets a servant enter the back of a bedroom to clean / light the fire / empty the chamber pot without crossing the noble couloir. evidence_quality: secondary_text (brief §7)."
+    },
+    {
+      "source": "n_couloir",
+      "target": "n_lingerie",
+      "adjacency_type": "doorway",
+      "strength": "optional",
+      "spatial_relation": "right-above",
+      "rationale": "Linen room as a service annex off the circulation, cour side. evidence_quality: estimated_from_typology."
+    },
+    {
+      "source": "n_cuisine",
+      "target": "n_garde_manger",
+      "adjacency_type": "doorway",
+      "strength": "optional",
+      "spatial_relation": "right-above",
+      "rationale": "The larder adjoins the kitchen on the cour/courette side. evidence_quality: estimated_from_typology."
+    },
+    {
+      "source": "n_antichambre",
+      "target": "n_fumoir_bureau",
+      "adjacency_type": "doorway",
+      "strength": "optional",
+      "spatial_relation": "left-of",
+      "rationale": "Optional smoking-room / library / study off the reception filter, rue or cour side. evidence_quality: estimated_from_typology."
+    },
+    {
+      "source": "n_grand_salon",
+      "target": "n_balcon_rue",
+      "adjacency_type": "doorway",
+      "strength": "preferred",
+      "spatial_relation": "left-of",
+      "rationale": "French window from the grand salon onto the balcon filant on the rue. Present at the 2e étage noble and 5e; hence 'preferred' rather than universal. evidence_quality: secondary_text."
+    },
+    {
+      "source": "n_chambre_domestique",
+      "target": "n_cuisine",
+      "adjacency_type": "doorway",
+      "strength": "optional",
+      "spatial_relation": "left-of",
+      "rationale": "The in-apartment servant's room adjoins the kitchen/service cluster on the cour side (when present). evidence_quality: estimated_from_typology."
+    },
+    {
+      "source": "n_chambre_maitre",
+      "target": "n_balcon_rue",
+      "adjacency_type": "doorway",
+      "strength": "optional",
+      "spatial_relation": "adjacent",
+      "rationale": "When the master bedroom is on the rue at the 2e/5e étage it too opens onto the balcon filant; applies ONLY in rue-master configurations (variable). evidence_quality: estimated_from_typology."
+    }
+  ],
+  "geometric_hints": {
+    "preferred_long_axis": "perpendicular_to_street",
+    "corridor_orientation": "parallel_to_long_axis",
+    "hub_position": "spine",
+    "salon_position": "rue_facade_front",
+    "entry_direction": "south",
+    "block_axis": "north_south",
+    "additional_hints": {
+      "frame_convention": "SCHEMA CONVENTION, not real compass. x: left=rue=west(0) -> right=cour=east(1). y: below=entry=south(0) -> above=far-end/rear=north(1). Unlike Klein's C2 (where W/E is a REAL solar rule), Haussmannian street orientation is ARBITRARY (set by the street grid); the N/S/E/W labels here are only the schema's internal reference frame so spatial_relation, layout_seed and polarity all agree. This is why every node's sun_orientation is 'any'.",
+      "enfilade": "grand_salon -> (petit_salon) -> salle_a_manger connected by aligned double doors along the rue side, parallel to the couloir; one of the two great inheritances from the 18th-c. hôtel (Eleb-Vidal & Debarre 1987, pp.124-125).",
+      "service_circuit": "A parallel cour-side spine (office -> cuisine -> escalier de service) hangs off the couloir at the office; servants reach the kitchen and the back of the bedrooms without crossing the reception rooms. The escalier de service links vertically to the chambres de bonne on the 6e.",
+      "two_staircase_rule": "escalier d'honneur (entry/rue pole) and escalier de service (cour/far pole) must sit on OPPOSITE sides and never share a landing — encoded as a forbidden adjacency and respected in the layout_seed (opposite corners).",
+      "couloir_vs_antichambre_hub": "Primary topological hub = n_couloir (private-zone distributor); secondary hub = n_antichambre (reception filter). The brief recommends this two-anchor model over a single-room hub; whether Loyer himself treats the antichambre or the couloir as the hub is llm_assisted_with_uncertainty (brief §10b).",
+      "bedroom_polarity_variable": "Master and children bedroom rue-vs-cour placement is a probability, not a hard constraint (see polarity variable_side). Brief recommendation 8: if a rue-side master proves dominant in >70% of training examples, promote n_chambre_maitre to the street_vs_courtyard positive_side.",
+      "salle_a_manger_position_unstable": "Early Haussmann (1853-1865) can place the salle à manger near the cuisine (older 18th-c. logic); mature plans place it in the reception enfilade. This entry models the mature case."
+    }
+  },
+  "visualization": {
+    "layout_preference": "kamada_kawai",
+    "node_size_basis": "degree",
+    "edge_width_basis": "strength",
+    "highlight_hub": true
+  },
+  "layout_seed": {
+    "direction_convention": "x_east_y_north_origin_sw",
+    "confidence": "estimated_from_spatial_relations",
+    "_note": "Clean non-overlapping tiling authored to realise the corridor_hub + reception enfilade (rue) + service spine (cour). Frame: x west->east (entry->far end), y street(rue)->courtyard(cour). Reception band y[0.04,0.40]; circulation band y[0.40,0.56] (antichambre+couloir spine); service+bedroom band y[0.56,1.0]. Realises all required_chains and 0 forbidden adjacencies; room areas approximate the theory ranges (thin circulation rooms run slightly under their area_ratio). Reconstruction, not traced from a drawn Loyer plan.",
+    "rooms": [
+      {
+        "id": "n_balcon_rue",
+        "x_frac": 0.18,
+        "y_frac": 0.0,
+        "w_frac": 0.38,
+        "h_frac": 0.04,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_fumoir_bureau",
+        "x_frac": 0.0,
+        "y_frac": 0.04,
+        "w_frac": 0.18,
+        "h_frac": 0.36,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_grand_salon",
+        "x_frac": 0.18,
+        "y_frac": 0.04,
+        "w_frac": 0.38,
+        "h_frac": 0.36,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_petit_salon",
+        "x_frac": 0.56,
+        "y_frac": 0.04,
+        "w_frac": 0.44,
+        "h_frac": 0.16,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_salle_a_manger",
+        "x_frac": 0.56,
+        "y_frac": 0.2,
+        "w_frac": 0.44,
+        "h_frac": 0.2,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_vestibule",
+        "x_frac": 0.0,
+        "y_frac": 0.4,
+        "w_frac": 0.18,
+        "h_frac": 0.16,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_antichambre",
+        "x_frac": 0.18,
+        "y_frac": 0.4,
+        "w_frac": 0.34,
+        "h_frac": 0.1,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_couloir",
+        "x_frac": 0.18,
+        "y_frac": 0.5,
+        "w_frac": 0.62,
+        "h_frac": 0.06,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_escalier_honneur_common",
+        "x_frac": 0.0,
+        "y_frac": 0.56,
+        "w_frac": 0.18,
+        "h_frac": 0.18,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_office",
+        "x_frac": 0.8,
+        "y_frac": 0.4,
+        "w_frac": 0.2,
+        "h_frac": 0.14,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_cuisine",
+        "x_frac": 0.8,
+        "y_frac": 0.54,
+        "w_frac": 0.2,
+        "h_frac": 0.24,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_escalier_service_common",
+        "x_frac": 0.8,
+        "y_frac": 0.78,
+        "w_frac": 0.2,
+        "h_frac": 0.14,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_chambre_domestique",
+        "x_frac": 0.8,
+        "y_frac": 0.92,
+        "w_frac": 0.2,
+        "h_frac": 0.08,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_service_corridor",
+        "x_frac": 0.6,
+        "y_frac": 0.56,
+        "w_frac": 0.2,
+        "h_frac": 0.18,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_garde_manger",
+        "x_frac": 0.6,
+        "y_frac": 0.74,
+        "w_frac": 0.2,
+        "h_frac": 0.14,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_lingerie",
+        "x_frac": 0.6,
+        "y_frac": 0.88,
+        "w_frac": 0.2,
+        "h_frac": 0.12,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_chambre_maitre",
+        "x_frac": 0.18,
+        "y_frac": 0.56,
+        "w_frac": 0.26,
+        "h_frac": 0.28,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_cabinet_toilette",
+        "x_frac": 0.18,
+        "y_frac": 0.84,
+        "w_frac": 0.13,
+        "h_frac": 0.16,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_wc",
+        "x_frac": 0.31,
+        "y_frac": 0.84,
+        "w_frac": 0.13,
+        "h_frac": 0.16,
+        "confidence": "estimated"
+      },
+      {
+        "id": "n_chambre_enfants",
+        "x_frac": 0.44,
+        "y_frac": 0.56,
+        "w_frac": 0.16,
+        "h_frac": 0.3,
+        "confidence": "estimated"
+      }
+    ]
+  },
+  "quality_metrics": [
+    {
+      "id": "qm_enfilade_perspective",
+      "description": "The principal reception rooms (grand salon / petit salon / salle à manger) are aligned in an enfilade of double doors along the main façade, creating a continuous perspective whose length displays the inhabitant's wealth.",
+      "category": "spatial_distribution",
+      "expected_value": true,
+      "source_ref": "Eleb-Vidal & Debarre-Blanchard, Architecture & Behavior 3/2, 1987, pp.124-125 (VERIFIED)"
+    },
+    {
+      "id": "qm_service_circuit_separation",
+      "description": "Servants reach the kitchen and the back of the bedrooms via a separate service circuit (service stair -> office -> cuisine -> service corridor), never crossing the reception enfilade or the grand stair.",
+      "category": "circulation",
+      "expected_value": true,
+      "source_ref": "Eleb-Vidal & Debarre 1987, pp.124-125; brief §5, §7 (service-stair detail: secondary_text / popular synthesis of Loyer)"
+    },
+    {
+      "id": "qm_street_courtyard_polarity",
+      "description": "Reception rooms and the balcon face the rue; service and wellness rooms and the service stair face the cour. The single most reliable spatial invariant.",
+      "category": "spatial_distribution",
+      "expected_value": true,
+      "source_ref": "Brief §6; Pinon, Atlas du Paris haussmannien, 2002 (secondary_text)"
+    },
+    {
+      "id": "qm_two_staircases",
+      "description": "Two separate common staircases — escalier d'honneur (street/entry pole) and escalier de service (courtyard/far pole) — on opposite sides, never sharing a landing.",
+      "category": "circulation",
+      "expected_value": true,
+      "source_ref": "Brief §3, §7, §9 (1st/2nd-class immeuble; secondary_text)"
+    },
+    {
+      "id": "qm_kitchen_reception_separation",
+      "description": "No direct door between the kitchen and the reception rooms (grand salon / antichambre); the connection must pass via the office, the service corridor, or the salle à manger's service door.",
+      "category": "hygienic",
+      "expected_value": true,
+      "source_ref": "Brief §5 (smells/noise/social separation; secondary_text)"
+    },
+    {
+      "id": "qm_ceiling_height_etage_noble",
+      "description": "The étage noble (2e) has the tallest ceilings in the immeuble, canonically 3.20 m (up to 3.50 m in prestige buildings).",
+      "category": "habitability",
+      "expected_value": "3.20m (up to 3.50m)",
+      "source_ref": "Parlezmoideparis; Homeselect; APUR 1973 (2.60 m statutory minimum). secondary_text VERIFIED"
+    },
+    {
+      "id": "qm_min_facade_for_enfilade",
+      "description": "A developed façade of at least ~15 m is required to lodge three reception rooms in enfilade.",
+      "category": "spatial_distribution",
+      "expected_value": ">=15m frontage",
+      "source_ref": "Pinon, Atlas du Paris haussmannien, 2002 (paraphrased via GFFHA); secondary_text"
+    },
+    {
+      "id": "qm_reception_area_dominance",
+      "description": "The reception suite occupies roughly 30-40% of the apartment area (up to ~45% in grand-boulevard apartments), the largest of the four functional zones.",
+      "category": "spatial_distribution",
+      "expected_value": {
+        "min": 0.3,
+        "max": 0.45
+      },
+      "source_ref": "Brief §8 — estimated_from_typology (NOT a published figure)"
+    }
+  ],
+  "parametric_family": {
+    "family_id": "haussmannian_immeuble_de_rapport",
+    "position_in_family": {
+      "area_m2": 220,
+      "bed_count": 3
+    },
+    "related_graph_ids": [
+      "haussmannian_3rd_class_no_service_stair_v01",
+      "haussmannian_corner_double_reception_v01",
+      "haussmannian_post1884_arc_de_cercle_v01"
+    ],
+    "_note": "related_graph_ids are PLANNED variants, not yet extracted (see brief recommendations 7-8 and Caveats): a 3rd-class immeuble case that removes n_escalier_service_common and folds n_office/n_garde_manger into the cuisine cluster; a corner/through unit with a doubled reception; and a post-1884 arc-de-cercle gabarit variant with a richer 6e."
+  },
+  "field_evidence": [
+    {
+      "field": "topology_class_and_hub",
+      "tag": "estimated_from_typology",
+      "note": "estimated_from_typology — couloir-as-hub + antichambre-as-secondary-hub is the brief's modelling choice; whether Loyer treats the antichambre or the couloir as the hub is llm_assisted_with_uncertainty (brief §10b)."
+    },
+    {
+      "field": "enfilade_logic",
+      "tag": "secondary_text",
+      "note": "secondary_text VERIFIED (Eleb-Vidal & Debarre 1987, pp.124-125)."
+    },
+    {
+      "field": "service_circuit_and_two_stairs",
+      "tag": "secondary_text",
+      "note": "secondary_text (Eleb-Debarre 1987/1995; popular synthesis of Loyer). Exact Loyer 1987 pages: llm_assisted_with_uncertainty."
+    },
+    {
+      "field": "street_courtyard_polarity",
+      "tag": "secondary_text",
+      "note": "secondary_text (universally repeated; Pinon Atlas 2002)."
+    },
+    {
+      "field": "noble_service_polarity",
+      "tag": "secondary_text",
+      "note": "secondary_text (Eleb-Vidal & Debarre 1987)."
+    },
+    {
+      "field": "area_ratios_all_nodes",
+      "tag": "estimated_from_typology",
+      "note": "estimated_from_typology — NO published per-room percentages exist; do not treat as figures (brief §8, §10, Caveats)."
+    },
+    {
+      "field": "parcelle_and_facade_dimensions",
+      "tag": "secondary_text",
+      "note": "secondary_text (Pinon >=15 m frontage threshold; Boutté 7-13 m building depth) — attributable but not strict averages."
+    },
+    {
+      "field": "ceiling_heights_and_regulations",
+      "tag": "primary_text",
+      "note": "primary_text/secondary_text VERIFIED (APUR 1973 for the 2.60 m minimum and 1859/1884 gabarit; Parlezmoideparis/Homeselect for the 3.20 m étage noble)."
+    },
+    {
+      "field": "all_loyer_1987_page_citations",
+      "tag": "llm_assisted_with_uncertainty",
+      "note": "llm_assisted_with_uncertainty — NO page-accurate Loyer citation verified; must be checked against the physical book before human_reviewed:true (brief §10, Caveats)."
+    },
+    {
+      "field": "bedroom_rue_cour_placement",
+      "tag": "llm_assisted_with_uncertainty",
+      "note": "llm_assisted_with_uncertainty / genuinely variable — modelled as variable_side, not a hard polarity (brief §10)."
+    }
+  ],
+  "extraction_notes": "V5 migration of the first-pass Haussmannian etage-noble extraction. Architectural facts byte-identical to haussmannian_etage_noble_v4.json (verified by subtree diff). What changed is ONLY the container:\n\n1. topology_class 'mixed' -> 'corridor_hub'. V5's topology_class vocabulary adds corridor_hub, so the v4 force-map to the placeholder 'mixed' is gone. The composite (corridor hub + reception enfilade + parallel service spine) is now expressed by topology_signature.secondary_structures=['enfilade','parallel_service_spine'] plus topology_summary.\n\n2. Previously-undeclared custom fields are now FORMAL V5 fields (no schema change to their values): topology_signature.secondary_hub_node (n_antichambre), .preferred_chains, .subsidiary_chains[], and polarity_axes[].variable_side (the genuinely-variable bedrooms).\n\n3. The ad-hoc top-level evidence_quality{} map became the structured field_evidence[] array ({field, tag, note}); the free-text 'llm_assisted_with_uncertainty' tag is now a first-class evidence enum value, so the Loyer-1987 page-citation uncertainty is recorded structurally instead of in prose.\n\n4. Added floor_scope='single_floor' (the etage-noble apartment occupies one storey of the immeuble; distinct from applicability_envelope.floor_position='intermediate' = which storey it sits on) and provenance_status='confirmed' (the canonical bourgeois etage-noble is the well-attested mature case; the 3rd-class / corner / post-1884 variants in parametric_family.related_graph_ids remain 'planned').\n\nNODES: 20, unchanged. n_chambre_bonne (6e) is still intentionally excluded (separate unit on another floor, linked only vertically through n_escalier_service_common). FRAME: Haussmannian street orientation is arbitrary, so every node's sun_orientation is 'any' and the N/S/E/W of spatial_relation/layout_seed/block_axis is the schema's internal frame only (x: rue->cour, y: entry->rear). human_reviewed:false — verify against the physical Loyer 1987 volume (antichambre-vs-couloir hub; parcelle dimensions; area allocations; exact French nomenclature) before RAG entry."
+}

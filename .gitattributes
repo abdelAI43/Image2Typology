@@ -1,0 +1,11 @@
+# Normalize line endings: store as LF in the repo, check out native on each OS.
+* text=auto
+
+# Treat these as binary (never normalize / diff as text).
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.ico  binary
+*.glb  binary
+*.3dm  binary
+*.pdf  binary

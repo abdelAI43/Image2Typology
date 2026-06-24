@@ -1,0 +1,446 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://thesis.choufani.iaac/schemas/typology_graph_v5.json",
+  "title": "Typology Graph Entry — V5 (Master)",
+  "description": "Iteration 5. A clean redesign of V4 (V4 is frozen at v4_template.json as reference). V5 is NOT a strict superset: the dead-weight topology_class values (mixed, radial_courtyard, tree_branching, grid) are deleted. Universality lives in exactly two places — (1) a strictly UNIFORM core graph (nodes, edges, required_chains, forbidden_adjacencies, polarity_axes, layout_seed) that the M4 solver and the future RAG loader read generically, and (2) a composable, EXTENSIBLE vocabulary (topology_class + secondary_structures + axis_type) that lets each typology describe its idiosyncrasy in shared words. A typology that does not fit is a signal to add a vocabulary WORD, never a bespoke field.",
+
+  "_documentation": {
+    "philosophy": "No per-typology schemas, no per-entry rule blocks, no bespoke per-typology fields. A new typology earns at most a new vocabulary term in one of the three controlled enums (topology_class, secondary_structures, axis_type). If a typology seems to need its own FIELD, that is the alarm that the abstraction is wrong — stop and report it.",
+    "uniform_core": "nodes[], edges[], topology_signature.{required_chains, forbidden_adjacencies, polarity_axes}, and layout_seed keep identical keys/nesting across every typology. The M4 rejection sampler and the RAG loader consume these generically. Do not add typology-specific keys here.",
+    "composite_topology": "topology_class is a SINGLE enum value describing what the entry primarily IS. Composition (a plan that overlays several structures) is expressed by secondary_structures[], NOT by inventing a 'mixed' value. Example: the Haussmannian apartment is topology_class='corridor_hub' with secondary_structures=['enfilade','parallel_service_spine'].",
+    "floor_scope_rule": "floor_scope (REQUIRED) describes the DWELLING'S OWN vertical extent: single_floor (occupies one level) or multi_floor (spans more than one). It is DISTINCT from applicability_envelope.floor_position (which storey of the BUILDING the unit sits on); both coexist. CONSUMPTION RULE: the future RAG loader and the M4 solver consume ONLY floor_scope=='single_floor' entries. multi_floor entries are stored and queryable for typology-family completeness but are filtered out of retrieval-for-generation and are NEVER passed to the sampler. Vertical stacking is quarantined behind floor_scope, not solved: a multi_floor entry only has to STORE/DESCRIBE the dwelling (distinct per-level nodes + a vertical polarity axis is good enough). There is intentionally NO per-node 'floor' field.",
+    "g2p_alignment": "edge.spatial_relation uses the Graph2Plan (Hu et al. 2020) vocabulary (left-of, right-of, above, below, the four diagonals, plus 'adjacent' for unspecified). Direction reference frame is set per-graph by the primary polarity_axis. spatial_relation on SOURCE→TARGET describes WHERE the TARGET sits relative to the SOURCE.",
+    "layout_seed_purpose": "layout_seed is a spatial intent map, not a validated tiling. It seeds the M4 rejection sampler, which perturbs it until all required_chains are present, no forbidden_adjacencies appear, and area_ratios are within bounds.",
+    "vocabulary_provenance": {
+      "topology_class_added_v5": ["corridor_hub", "courtyard_ring"],
+      "topology_class_deleted_from_v4": ["mixed", "radial_courtyard", "tree_branching", "grid"],
+      "secondary_structures_new_in_v5": ["enfilade", "parallel_service_spine", "day_night_split", "poche_buffer", "vertical_split", "gallery_ring", "bent_entry_filter", "other"],
+      "axis_type_added_v5": ["inside_outside"],
+      "riad_stress_test": "The traditional Moroccan riad was sketched on paper against this vocabulary before locking it. It fit by adding THREE words and no field: 'gallery_ring' + 'bent_entry_filter' (secondary_structures) and 'inside_outside' (axis_type); 'courtyard_ring' (topology_class) was already added for it. See extractions/riad_sketch_v5.json (a schema-test sketch, not a researched KB entry)."
+    },
+    "changes_from_v4": [
+      "ADDED floor_scope (REQUIRED): single_floor | multi_floor — quarantines multi-storey dwellings from generation.",
+      "topology_class enum: ADDED corridor_hub, courtyard_ring; DELETED mixed, radial_courtyard, tree_branching, grid.",
+      "ADDED topology_signature.secondary_structures[]: composition vocabulary overlaid on the primary topology_class.",
+      "ADDED topology_signature.topology_summary: free-text for family/composite patterns, so topology_class stays a single enum.",
+      "FORMALIZED (were undeclared custom fields in the V4 Haussmannian extraction): topology_signature.secondary_hub_node, .preferred_chains, .subsidiary_chains[], polarity_axes[].variable_side.",
+      "ADDED axis_type value inside_outside (introversion).",
+      "ADDED provenance_status (top-level): confirmed | provisional | planned.",
+      "EXTENDED node.area_ratio.evidence_quality enum with estimated_from_plan, llm_assisted_with_uncertainty; ADDED area_ratio.evidence_note and area_ratio.transferred_from (e.g. type-L areas borrowed from the IIB plan).",
+      "ADDED field_evidence[] (top-level): structured replacement for the ad-hoc evidence_quality{} map the V4 Haussmannian extraction used.",
+      "ADDED typology_profile_ref (optional, inert): id referencing a documentation-only registry file; nothing enforces it.",
+      "REMOVED the deferred per-node floor integer idea (superseded by floor_scope)."
+    ]
+  },
+
+  "type": "object",
+  "required": [
+    "graph_id",
+    "typology",
+    "floor_scope",
+    "source",
+    "applicability_envelope",
+    "topology_signature",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "graph_id": { "type": "string" },
+    "typology":  { "type": "string" },
+    "sub_variant": { "type": "string" },
+
+    "floor_scope": {
+      "type": "string",
+      "enum": ["single_floor", "multi_floor"],
+      "description": "REQUIRED. The dwelling's OWN vertical extent. single_floor = the unit occupies one level; multi_floor = it spans more than one. DISTINCT from applicability_envelope.floor_position (which storey of the building the unit sits on). CONSUMPTION RULE: only single_floor entries are retrieved for generation and passed to the M4 solver; multi_floor entries are stored/queryable for family completeness but never generated from."
+    },
+
+    "provenance_status": {
+      "type": "string",
+      "enum": ["confirmed", "provisional", "planned"],
+      "description": "Type-level provenance of the whole entry. confirmed = the type is attested in the source's own program/text. provisional = appears in a figure only, or key attributes (e.g. bed count) are inferred (e.g. Existenzminimum C9, C16). planned = named as a related variant but not yet extracted."
+    },
+
+    "typology_profile_ref": {
+      "type": "string",
+      "description": "OPTIONAL / INERT forward-looking hook. Free-text id of a typology profile, for if a documentation-only profile registry is later introduced. Nothing validates against it and no registry exists yet; entries remain self-contained."
+    },
+
+    "source": {
+      "type": "object",
+      "required": ["author", "work", "extraction_method"],
+      "properties": {
+        "author":           { "type": "string" },
+        "work":             { "type": "string" },
+        "year":             { "type": "integer" },
+        "pages":            { "type": "string" },
+        "extraction_method":{ "type": "string", "enum": ["manual", "llm_assisted", "llm_only"] },
+        "extractor_model":  { "type": ["string", "null"] },
+        "human_reviewed":   { "type": "boolean" },
+        "review_notes":     { "type": "string" }
+      }
+    },
+
+    "applicability_envelope": {
+      "type": "object",
+      "required": ["area_m2", "aspect_ratio", "footprint_shape"],
+      "properties": {
+        "area_m2": {
+          "type": "object",
+          "required": ["min", "max"],
+          "properties": { "min": { "type": "number" }, "max": { "type": "number" } }
+        },
+        "aspect_ratio": {
+          "type": "object",
+          "required": ["min", "max"],
+          "properties": {
+            "min": { "type": "number" }, "max": { "type": "number" },
+            "note": { "type": "string" }
+          }
+        },
+        "footprint_shape": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["rectangle", "shallow_L", "deep_L", "U_shape", "courtyard_in_plan", "irregular"] }
+        },
+        "floor_position": {
+          "type": "array",
+          "description": "Which storey of the BUILDING the unit sits on. NOT the dwelling's own vertical extent — see top-level floor_scope.",
+          "items": { "type": "string", "enum": ["ground", "intermediate", "top", "any"] }
+        },
+        "building_height_floors": {
+          "type": "object",
+          "properties": { "min": { "type": "integer" }, "max": { "type": "integer" } }
+        },
+        "bed_count": {
+          "type": "object",
+          "properties": {
+            "min": { "type": "number" }, "max": { "type": "number" },
+            "note": { "type": "string" }
+          }
+        },
+        "era":    { "type": "string" },
+        "region": { "type": "string" }
+      }
+    },
+
+    "topology_signature": {
+      "type": "object",
+      "required": ["topology_class", "hub_node"],
+      "properties": {
+        "topology_class": {
+          "type": "string",
+          "enum": ["room_hub", "corridor_hub", "linear_spine", "enfilade", "courtyard_ring", "other"],
+          "description": "SINGLE value: what the entry primarily IS. Composition is carried by secondary_structures[], never by a 'mixed' value."
+        },
+        "secondary_structures": {
+          "type": "array",
+          "description": "Composition vocabulary: structures overlaid on the primary topology_class. Extensible — add a word here when a typology needs one.",
+          "items": {
+            "type": "string",
+            "enum": ["enfilade", "parallel_service_spine", "day_night_split", "poche_buffer", "vertical_split", "gallery_ring", "bent_entry_filter", "other"]
+          }
+        },
+        "topology_summary": {
+          "type": "string",
+          "description": "Free-text description of the (possibly composite or family-varying) topological pattern. Keeps topology_class a single clean enum value."
+        },
+        "hub_node": { "type": "string" },
+        "secondary_hub_node": {
+          "type": "string",
+          "description": "Optional second anchor (e.g. Haussmannian n_antichambre reception filter alongside the n_couloir hub). Formalized from the V4 Haussmannian extraction."
+        },
+        "expected_hub_degree_range": {
+          "type": "array",
+          "items": { "type": "integer" }, "minItems": 2, "maxItems": 2
+        },
+        "required_chains": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" } }
+        },
+        "preferred_chains": {
+          "type": "array",
+          "description": "Typical-but-non-mandatory chains (e.g. the reception enfilade). Formalized from the V4 Haussmannian extraction.",
+          "items": { "type": "array", "items": { "type": "string" } }
+        },
+        "subsidiary_chains": {
+          "type": "array",
+          "description": "Named secondary circuits that hang off the main hub (e.g. the Haussmannian service spine). Formalized from the V4 Haussmannian extraction.",
+          "items": {
+            "type": "object",
+            "required": ["name", "chain"],
+            "properties": {
+              "name":        { "type": "string" },
+              "anchor":      { "type": "string" },
+              "anchor_via":  { "type": "string" },
+              "chain":       { "type": "array", "items": { "type": "string" } },
+              "parallel_to": { "type": "string" },
+              "notes":       { "type": "string" }
+            }
+          }
+        },
+        "forbidden_adjacencies": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 }
+        },
+        "polarity_axes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["axis"],
+            "properties": {
+              "axis":          { "type": "string" },
+              "axis_type":     { "type": "string", "enum": ["compass", "street_courtyard", "day_night", "public_private", "inside_outside", "other"] },
+              "positive_side": { "type": "array", "items": { "type": "string" } },
+              "negative_side": { "type": "array", "items": { "type": "string" } },
+              "variable_side": {
+                "type": "array",
+                "description": "Nodes whose polarity is genuinely variable (e.g. Haussmannian bedrooms: master often rue, children often cour). Modelled as a bias, not a hard constraint. Formalized from the V4 Haussmannian extraction.",
+                "items": { "type": "string" }
+              },
+              "orientation_labels": {
+                "type": "object",
+                "properties": {
+                  "positive_label": { "type": "string" },
+                  "negative_label": { "type": "string" }
+                }
+              },
+              "note": { "type": "string" }
+            }
+          }
+        },
+
+        "reference_plan": {
+          "type": "object",
+          "description": "Identifies the specific published plan from which this graph was extracted — traceability from the abstract graph back to a concrete drawn plan.",
+          "properties": {
+            "figure":          { "type": "string",  "description": "Figure number in the source publication." },
+            "publication":     { "type": "string",  "description": "Short citation: author + year + page." },
+            "project":         { "type": "string",  "description": "Building project this plan belongs to." },
+            "actual_area_m2":  { "type": "number",  "description": "Floor area as stated in the source." },
+            "estimated_dimensions_m": {
+              "type": "object",
+              "description": "Approximate plan dimensions inferred from area, aspect ratio, and visual inspection of the plan.",
+              "properties": {
+                "width_ew_m":  { "type": "number" },
+                "depth_ns_m":  { "type": "number" },
+                "note":        { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "function_category"],
+        "properties": {
+          "id":    { "type": "string" },
+          "label": { "type": "string" },
+          "function_category": {
+            "type": "string",
+            "enum": ["social", "service", "private", "circulation", "transition", "wellness", "outdoor"]
+          },
+          "area_ratio": {
+            "type": "object",
+            "properties": {
+              "min": { "type": "number" }, "max": { "type": "number" },
+              "note": { "type": "string" },
+              "evidence_quality": {
+                "type": "string",
+                "enum": ["primary_text", "secondary_text", "estimated_from_typology", "estimated_from_plan", "inferred", "llm_assisted_with_uncertainty"]
+              },
+              "evidence_note": {
+                "type": "string",
+                "description": "Free-text qualifier for the evidence (e.g. 'estimated from the related IIB plan (Fig. 6); only the 41.72 m² total is confirmed for L')."
+              },
+              "transferred_from": {
+                "type": "string",
+                "description": "When a value is borrowed from a related plan/type rather than measured for this one, the donor's id/label (e.g. 'type_IIB_fig6')."
+              }
+            }
+          },
+          "exterior_facing":  { "type": "string", "enum": ["required", "preferred", "no", "either"] },
+          "light_requirement":{ "type": "string", "enum": ["high", "medium", "low", "none"] },
+          "privacy_tier":     { "type": "string", "enum": ["public", "semi_public", "semi_private", "private"] },
+          "position_hint":    { "type": "string", "description": "Freetext position hint. Preserved for human readability; use relative_position for solver consumption." },
+          "multiplicity": {
+            "oneOf": [
+              { "type": "integer" },
+              { "type": "object", "properties": { "min": { "type": "integer" }, "max": { "type": "integer" } } }
+            ]
+          },
+          "is_optional":   { "type": "boolean" },
+          "shape_preference": { "type": "string", "enum": ["rectangular", "rectangular_proportioned", "linear", "compact", "any"] },
+          "is_hub":        { "type": "boolean" },
+          "is_entry":      { "type": "boolean", "description": "Marks the node through which the DWELLING is entered from the building's common circulation / the street (the front door). The layout solver places is_entry nodes on the footprint perimeter and hangs an exterior door aperture on their outer wall, so the unit actually connects to the outside. Parallel to is_hub; a node may be both (e.g. Klein's Diele is hub AND entry)." },
+          "display_label": { "type": "string" },
+          "color_hint":    { "type": "string" },
+          "sun_orientation":{ "type": "string", "enum": ["north", "east", "south", "west", "any"] },
+
+          "relative_position": {
+            "type": "object",
+            "description": "Structured placement zone for layout solvers. Zone is aligned with the typology's primary polarity_axis.",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": ["day", "night", "transition", "service", "wellness", "any"]
+              },
+              "position_in_zone": {
+                "type": "string",
+                "enum": ["north", "south", "center", "inner", "outer", "any"]
+              }
+            }
+          },
+
+          "aspect_ratio_preference": {
+            "type": "string",
+            "enum": ["wide", "square", "tall", "compact", "any"],
+            "description": "Preferred room shape for the layout solver. 'wide'=wider than tall, 'tall'=taller than wide, 'compact'=small roughly-square, 'square'=equal sides."
+          }
+        }
+      }
+    },
+
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "target", "strength"],
+        "properties": {
+          "source": { "type": "string" },
+          "target": { "type": "string" },
+          "adjacency_type": {
+            "type": "string",
+            "enum": ["shared_wall", "doorway", "visual_connection", "through_circulation", "controlled_visual_connection"]
+          },
+          "forbidden_adjacency_types": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["shared_wall", "doorway", "visual_connection", "through_circulation", "controlled_visual_connection"] }
+          },
+          "strength":  { "type": "string", "enum": ["required", "preferred", "optional"] },
+          "rationale": { "type": "string" },
+
+          "spatial_relation": {
+            "type": "string",
+            "enum": ["left-of", "right-of", "above", "below", "left-above", "left-below", "right-above", "right-below", "adjacent"],
+            "description": "G2P-compatible spatial relation: where the TARGET sits relative to the SOURCE. Reference frame set by the primary polarity_axis. Use 'adjacent' when the positional relation is variable/unspecified."
+          }
+        }
+      }
+    },
+
+    "geometric_hints": {
+      "type": "object",
+      "properties": {
+        "preferred_long_axis":   { "type": "string", "enum": ["parallel_to_street", "perpendicular_to_street", "any"] },
+        "corridor_orientation":  { "type": "string", "enum": ["parallel_to_long_axis", "perpendicular_to_long_axis", "any"] },
+        "hub_position":          { "type": "string", "enum": ["center", "centroid", "spine", "edge", "corner", "any"] },
+        "salon_position":        { "type": "string" },
+        "additional_hints":      { "type": "object", "additionalProperties": true },
+
+        "entry_direction": {
+          "type": "string",
+          "enum": ["north", "south", "east", "west", "center"],
+          "description": "Cardinal direction (in the graph's internal frame) from which the main entry approaches the dwelling."
+        },
+        "block_axis": {
+          "type": "string",
+          "enum": ["north_south", "east_west", "any"],
+          "description": "Long axis of the building block."
+        }
+      }
+    },
+
+    "visualization": {
+      "type": "object",
+      "properties": {
+        "layout_preference": { "type": "string", "enum": ["spring", "kamada_kawai", "spatial", "shell"] },
+        "node_size_basis":   { "type": "string", "enum": ["degree", "area_ratio", "fixed"] },
+        "edge_width_basis":  { "type": "string", "enum": ["uniform", "strength", "shared_wall_length"] },
+        "highlight_hub":     { "type": "boolean" }
+      }
+    },
+
+    "quality_metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description"],
+        "properties": {
+          "id":             { "type": "string" },
+          "description":    { "type": "string" },
+          "category":       { "type": "string", "enum": ["hygienic", "habitability", "spatial_distribution", "circulation", "economic", "psychological", "other"] },
+          "expected_value": { "oneOf": [ { "type": "boolean" }, { "type": "string" }, { "type": "number" }, { "type": "object" } ] },
+          "source_ref":     { "type": "string" }
+        }
+      }
+    },
+
+    "field_evidence": {
+      "type": "array",
+      "description": "Structured entry-level provenance, one row per claim. Replaces the ad-hoc evidence_quality{} map used by the V4 Haussmannian extraction.",
+      "items": {
+        "type": "object",
+        "required": ["field", "tag"],
+        "properties": {
+          "field": { "type": "string", "description": "Which claim/field this row qualifies (e.g. 'topology_class_and_hub', 'area_ratios_all_nodes')." },
+          "tag":   { "type": "string", "enum": ["primary_text", "secondary_text", "estimated_from_typology", "estimated_from_plan", "inferred", "llm_assisted_with_uncertainty"] },
+          "note":  { "type": "string" }
+        }
+      }
+    },
+
+    "parametric_family": {
+      "type": "object",
+      "properties": {
+        "family_id": { "type": "string" },
+        "position_in_family": {
+          "type": "object",
+          "properties": {
+            "bed_count": { "type": "number" },
+            "area_m2":   { "type": "number" },
+            "width_m":   { "type": "number" },
+            "depth_m":   { "type": "number" }
+          }
+        },
+        "related_graph_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "layout_seed": {
+      "type": "object",
+      "description": "Approximate starting room positions for the M4 constraint-guided rejection sampler. NOT a validated tiling — the sampler perturbs it until required_chains are present, no forbidden_adjacencies appear, and area_ratios are within bounds.",
+      "properties": {
+        "direction_convention": {
+          "type": "string",
+          "description": "Coordinate system for x_frac/y_frac. 'x_east_y_north_origin_sw': origin at SW corner, x increases eastward, y increases northward."
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["derived_from_plan", "estimated_from_spatial_relations", "arbitrary"]
+        },
+        "rooms": {
+          "type": "array",
+          "description": "One entry per node. Positions are fractions of the footprint bounding box: x_frac in [0,1] (0=west,1=east), y_frac in [0,1] (0=south,1=north), w_frac/h_frac are room size as fractions of footprint size.",
+          "items": {
+            "type": "object",
+            "required": ["id", "x_frac", "y_frac", "w_frac", "h_frac"],
+            "properties": {
+              "id":     { "type": "string" },
+              "x_frac": { "type": "number", "minimum": 0, "maximum": 1 },
+              "y_frac": { "type": "number", "minimum": 0, "maximum": 1 },
+              "w_frac": { "type": "number", "minimum": 0, "maximum": 1 },
+              "h_frac": { "type": "number", "minimum": 0, "maximum": 1 },
+              "confidence": { "type": "string", "enum": ["derived_from_plan", "estimated", "arbitrary"] }
+            }
+          }
+        }
+      }
+    },
+
+    "extraction_notes": { "type": "string" }
+  }
+}
