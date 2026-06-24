@@ -12,3 +12,7 @@ dist/
 .pytest_cache/
 *.egg-info/
 docs/
+
+# Exception: the tiny tracked DEMO_MODE fallback mesh must ship in the repo
+# (everything else *.glb stays ignored).
+!backend/fallbacks/placeholder.glb
