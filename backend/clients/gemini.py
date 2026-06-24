@@ -54,7 +54,8 @@ logger = logging.getLogger(__name__)
 GEMINI_IMAGE_MODEL: str = "gemini-3-pro-image-preview"
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
-_FALLBACK_DIR = Path(__file__).resolve().parents[1] / "data" / "fallbacks"
+# Tracked in the repo (NOT under the gitignored data/) so DEMO_MODE works on a fresh clone.
+_FALLBACK_DIR = Path(__file__).resolve().parents[1] / "fallbacks"
 _FALLBACK_BUILDING = _FALLBACK_DIR / "building_placeholder.png"
 _FALLBACK_CAD      = _FALLBACK_DIR / "cad_placeholder.png"
 
