@@ -52,8 +52,8 @@ entry point converges on the same backbone (`retrieve → solve → render → 3
 ## Requirements
 
 - **Python 3.11+** (backend) and **Node 18+** (frontend).
-- The thesis **pipeline packages** must be importable — see
-  [Pipeline packages](#pipeline-packages) below.
+- The **pipeline packages are bundled** in the repo (`backend/vendor/`) — nothing extra
+  to fetch; see [Pipeline packages](#pipeline-packages) below.
 - **API keys are optional**: with `APP_DEMO_MODE=true` the whole app runs offline with
   cached fallbacks. For live generation you need DeepSeek, Gemini and/or Tencent keys.
 - A GPU is **not** required (CLIP runs fine on CPU; it is only used when you classify
@@ -98,7 +98,7 @@ npm run dev                       # http://localhost:5173
 Set `APP_DEMO_MODE=true` in `APP/.env` (it is the default in `.env.example`). Every
 external call returns a cached fallback: no DeepSeek → a deterministic planner
 advances the pipeline one step per turn; no Gemini → cached placeholder images; no
-Hunyuan → a bundled Haussmann test mesh. Ideal for a first run or a live presentation.
+Hunyuan → a bundled placeholder mesh. Ideal for a first run or a live presentation.
 
 > **Windows / PowerShell note:** PowerShell 5.1 has no `&&` chaining — run each command
 > on its own line. `cp` is an alias for `Copy-Item`.
@@ -148,7 +148,8 @@ APP/
 │   ├── app_config.py         .env loading, paths, DEMO_MODE
 │   ├── models.py             SQLModel tables: Session / Message / Artifact
 │   ├── store.py              DB + CRUD + content-addressed blobs + asset library
-│   ├── pipeline_bridge.py    re-exports the V3/V2/V1 pipeline (single import surface)
+│   ├── pipeline_bridge.py    re-exports the vendored pipeline (mesh3d/classifier/graphrag)
+│   ├── vendor/               bundled pipeline packages (mesh3d · classifier · graphrag)
 │   ├── mesh_io.py            OBJ/etc. → textured GLB
 │   ├── routers/              orchestrator · tools · clients · cv · fork · assets
 │   ├── clients/              deepseek · gemini · hunyuan
