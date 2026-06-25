@@ -25,8 +25,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
-_HERE = Path(__file__).resolve().parent          # .../CLAUDE_V3/pipeline
-V3_ROOT = _HERE.parent                            # .../CLAUDE_V3
+_HERE = Path(__file__).resolve().parent          # .../graphrag/pipeline
+V3_ROOT = _HERE.parent                            # .../graphrag
 SCHEMA_PATH = V3_ROOT / "schemas" / "v5_master_template.json"
 EXTRACTIONS = V3_ROOT / "extractions"
 EM_V5_DIR = EXTRACTIONS / "EM_V5"

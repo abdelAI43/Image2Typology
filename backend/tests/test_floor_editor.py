@@ -14,8 +14,7 @@ app_config.DEMO_MODE = True
 import main
 import store
 
-_REPO = Path(__file__).resolve().parents[3]            # .../code
-_MESH = _REPO / "CLAUDE_V2" / "data" / "meshes" / "haussmannian" / "hauss001.glb"  # real test mesh
+_MESH = Path(__file__).resolve().parents[1] / "fallbacks" / "placeholder.glb"  # tracked DEMO mesh
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +33,7 @@ def mesh_session(client):
     return sid, art.id
 
 
-@pytest.mark.skipif(not _MESH.exists(), reason="test mesh textured_mesh.glb not present")
+@pytest.mark.skipif(not _MESH.exists(), reason="fallback placeholder.glb not present")
 def test_slice_mesh_then_select_floor(client, mesh_session):
     sid, mesh_id = mesh_session
 

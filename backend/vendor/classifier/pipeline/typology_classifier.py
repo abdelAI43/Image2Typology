@@ -17,7 +17,7 @@ os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 import numpy as np
 from PIL import Image
 
-logger = logging.getLogger("CLAUDE_V2.classifier")
+logger = logging.getLogger("classifier")
 
 # Lazy-loaded globals
 _model = None

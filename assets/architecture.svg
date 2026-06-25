@@ -82,8 +82,8 @@
   <line x1="496" y1="430" x2="556" y2="430" stroke="#ffaf3c" stroke-width="1.5" marker-end="url(#arA)"/>
 
   <rect x="558" y="392" width="216" height="76" rx="8" fill="#14202e" stroke="rgba(255,175,60,0.40)"/>
-  <text x="666" y="421" text-anchor="middle" font-size="12.5" fill="#e8ecf4">CLAUDE_V3 / V2 / CLAUDE</text>
-  <text x="666" y="440" text-anchor="middle" font-size="10.5" fill="#ffaf3c">thesis pipeline · read-only</text>
+  <text x="666" y="421" text-anchor="middle" font-size="12" fill="#e8ecf4">graphrag · classifier · mesh3d</text>
+  <text x="666" y="440" text-anchor="middle" font-size="10.5" fill="#ffaf3c">vendored pipeline packages</text>
 
   <rect x="794" y="392" width="184" height="76" rx="8" fill="#1b2332" stroke="rgba(99,130,180,0.22)"/>
   <text x="886" y="425" text-anchor="middle" font-size="13" fill="#e8ecf4">data/</text>

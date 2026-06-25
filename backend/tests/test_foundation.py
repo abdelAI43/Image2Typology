@@ -22,7 +22,7 @@ from pathlib import Path
 
 # ── Ensure APP/backend is at the FRONT of sys.path ───────────────────────────
 # Must be done before any other local imports so APP/backend/config.py takes
-# precedence over CLAUDE/config.py (which also lives on the path after the
+# precedence over a vendored config.py (which also lands on the path after the
 # pipeline_bridge sys.path manipulation).
 _BACKEND = Path(__file__).resolve().parents[1]
 # Remove any stale entry first, then re-insert at position 0

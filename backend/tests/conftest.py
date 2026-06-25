@@ -1,6 +1,6 @@
 """pytest configuration.
 
-1. Pins APP/backend at sys.path[0] before any test imports (prevents CLAUDE/config.py
+1. Pins APP/backend at sys.path[0] before any test imports (prevents a vendored config.py
    from shadowing APP/backend/app_config.py when pytest runs from the repo root).
 2. ISOLATES every test from the real app DB + blob store by pointing DATA_DIR / DB_PATH
    at a throwaway temp dir — so test runs NEVER pollute the live session list in the UI.

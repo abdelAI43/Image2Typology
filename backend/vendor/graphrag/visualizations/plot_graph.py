@@ -1,4 +1,4 @@
-"""CLAUDE_V3 — Typology graph plotter  (v2 — thesis-quality output).
+"""graphrag — Typology graph plotter  (v2 — thesis-quality output).
 
 Reads a JSON extraction conformant to schemas/v{N}_template.json, builds a
 NetworkX graph, and renders a publication-ready PNG.
@@ -42,7 +42,7 @@ plt.rcParams.update({
     "axes.spines.left":   False,
 })
 
-logger = logging.getLogger("CLAUDE_V3.plot_graph")
+logger = logging.getLogger("graphrag.plot_graph")
 logging.basicConfig(
     level=logging.INFO,
     format="%(name)s | %(levelname)s | %(message)s",

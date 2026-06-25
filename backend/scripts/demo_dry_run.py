@@ -38,7 +38,7 @@ app_config.DEMO_MODE = True
 from fastapi.testclient import TestClient                # noqa: E402
 import main                                              # noqa: E402
 
-HAUSS_IMG = _REPO / "CLAUDE_V2" / "data" / "typology_images" / "haussmannian" / "Haussmann-Architecture.jpg"
+HAUSS_IMG = Path(__file__).resolve().parents[1] / "fallbacks" / "building_placeholder.png"
 
 TURNS = [
     "footprint 12 x 10 m",

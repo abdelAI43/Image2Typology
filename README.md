@@ -195,17 +195,17 @@ python -m pytest -q            # 55 tests, isolated temp DB (no live data touche
 <a name="pipeline-packages"></a>
 ## Pipeline packages
 
-The backend imports the thesis's V3/V2/V1 pipeline (footprint extraction, the RAG
-retriever, the layout solver, the TopologicPy 3D builder, the CLIP classifier and the
-Hunyuan client) through `pipeline_bridge.py`. A **self-contained copy** of just the
-needed modules + typology graphs is vendored at **`backend/vendor/`**, so a standalone
-clone of this repo runs out of the box — nothing extra to fetch.
+The backend imports the pipeline through `pipeline_bridge.py`, which loads three
+self-contained packages vendored under **`backend/vendor/`** — so the repo runs out of
+the box with nothing extra to fetch:
 
-When the app is run *inside the full thesis tree*, the live packages one level above
-`APP/` take precedence automatically (so ongoing research edits apply); otherwise the
-vendored copy is used. Set `APP_VENDOR_ONLY=1` to force the vendored copy (used to
-verify the clone is complete). The vendored typology graphs live in
-`backend/vendor/CLAUDE_V3/extractions/`.
+| Package | Role in the platform |
+|---------|----------------------|
+| `mesh3d` | image → 3D mesh (Hunyuan) + floor slicing |
+| `classifier` | CLIP zero-shot typology classification |
+| `graphrag` | the Graph-RAG core: footprint, retrieve, solve, build 3D, render |
+
+The typology graphs the RAG reads live in `backend/vendor/graphrag/extractions/`.
 
 ---
 

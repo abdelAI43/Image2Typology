@@ -1,7 +1,7 @@
 """Footprint extraction — mesh (or dimensions) -> Shapely polygon + envelope props.
 
-Wraps the V1 modules (`CLAUDE/pipeline/mesh_processor.py`, `floor_slicer.py`) that V2
-already reuses. Hunyuan-generated building meshes are rarely watertight, so the strict
+Wraps mesh3d's floor slicer (`mesh3d/pipeline/floor_slicer.py`). Hunyuan-generated
+building meshes are rarely watertight, so the strict
 `select_base_floor` often fails; this wrapper degrades gracefully:
 
     clean base floor  ->  largest sliced floor  ->  xy convex hull of the mesh
@@ -26,8 +26,8 @@ from pathlib import Path
 
 from shapely.geometry import MultiPoint, box
 
-# make the project root importable so `CLAUDE.pipeline.*` resolves
-_PROJECT_ROOT = Path(__file__).resolve().parents[2]   # .../code
+# make the vendor root importable so `mesh3d.pipeline.*` resolves
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]   # .../backend/vendor
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
@@ -56,7 +56,7 @@ def _props(polygon, source: str) -> dict:
 
 def _mesh_polygon(mesh):
     """Best-effort footprint polygon from a normalised mesh, with fallbacks."""
-    from CLAUDE.pipeline import floor_slicer as FS
+    from mesh3d.pipeline import floor_slicer as FS
     floors = []
     try:
         floors = FS.slice_all_floors(mesh)
@@ -137,7 +137,7 @@ def floors_from_mesh(glb_path: str, target_height: float = 10.0, levels=None) ->
 
     Reuses V1 mesh_processor + floor_slicer. If `levels` (list of Z heights) is given,
     slices at exactly those heights (the interactive Floor Editor path); otherwise
-    auto-detects floor heights (the CLAUDE_V2 behaviour: a centroid + outline per floor).
+    auto-detects floor heights (the V2 behaviour: a centroid + outline per floor).
     The mesh is scaled uniformly to `target_height` metres, so the returned areas/
     dimensions are real-world metres for a correctly-set overall height.
 
@@ -145,7 +145,7 @@ def floors_from_mesh(glb_path: str, target_height: float = 10.0, levels=None) ->
         {index, z, floor_height, area_m2, aspect_ratio, shape, bbox, centroid, polygon}
     """
     logging.disable(logging.WARNING)
-    from CLAUDE.pipeline import floor_slicer as FS
+    from mesh3d.pipeline import floor_slicer as FS
 
     mesh = _load_mesh_zup(str(glb_path), target_height=target_height)
 

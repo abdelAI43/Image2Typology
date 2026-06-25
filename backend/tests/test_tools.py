@@ -64,8 +64,8 @@ def session_id(client):
 @pytest.fixture
 def c2_entry():
     """Load the C2 v5 graph entry — a real corpus entry for solver tests."""
-    _REPO = Path(__file__).resolve().parents[3]
-    path  = _REPO / "CLAUDE_V3" / "extractions" / "EM_V5" / "existenzminimum_c2_v5.json"
+    _VENDOR = Path(__file__).resolve().parents[1] / "vendor"
+    path  = _VENDOR / "graphrag" / "extractions" / "EM_V5" / "existenzminimum_c2_v5.json"
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 

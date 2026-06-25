@@ -1,7 +1,7 @@
 """Track C — Hunyuan 3D client wrapper.
 
 Thin adapter over ``pipeline_bridge.generate_mesh`` (which itself wraps
-``CLAUDE/pipeline/hunyuan_client.generate_mesh``).
+``mesh3d/pipeline/hunyuan_client.generate_mesh``).
 
 Responsibilities:
   - Accept the Track C request parameters and translate them to generate_mesh kwargs
@@ -32,7 +32,6 @@ logger = logging.getLogger(__name__)
 _REPO_ROOT       = Path(__file__).resolve().parents[3]   # .../code (dev tree)
 _FALLBACK_MESH   = _REPO_ROOT / "textured_mesh_hauss.glb"
 _FALLBACK_MESH_S = _REPO_ROOT / "textured_mesh.glb"
-_FALLBACK_MESH_V2 = _REPO_ROOT / "CLAUDE_V2" / "data" / "meshes" / "haussmannian" / "hauss001.glb"
 # Clone-safe last resort: a tiny placeholder GLB tracked in the repo, so DEMO_MODE
 # mesh generation works on a fresh clone without the big (gitignored) meshes.
 _FALLBACK_MESH_LOCAL = Path(__file__).resolve().parents[1] / "fallbacks" / "placeholder.glb"
@@ -43,7 +42,7 @@ DEFAULT_POLL_TIMEOUT_S: int = 600
 
 def _fallback_mesh_path() -> str:
     """Return the path to the best available fallback GLB, or raise."""
-    for candidate in (_FALLBACK_MESH, _FALLBACK_MESH_S, _FALLBACK_MESH_V2, _FALLBACK_MESH_LOCAL):
+    for candidate in (_FALLBACK_MESH, _FALLBACK_MESH_S, _FALLBACK_MESH_LOCAL):
         if candidate.exists():
             logger.info("Hunyuan fallback: using cached mesh %s", candidate)
             return str(candidate)

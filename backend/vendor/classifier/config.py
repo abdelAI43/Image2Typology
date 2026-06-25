@@ -1,11 +1,11 @@
 """
-CLAUDE_V2 Configuration
+Classifier configuration
 Typological floor plan inference pipeline settings.
 """
 
 import logging
 
-logger = logging.getLogger("CLAUDE_V2")
+logger = logging.getLogger("classifier")
 
 # --- Typology Classification (Phase 1) ---
 CLIP_MODEL_NAME = "ViT-B-32"
